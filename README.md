@@ -1,0 +1,48 @@
+# Central de observação para Football Manager (moneyball + Claude)
+
+> Rascunho. Nada foi publicado ainda.
+
+Skill para o Claude que lê o seu save do **Football Manager 26 ou 27** e monta uma tela em português com os melhores jogadores por posição, usando estatísticas no estilo **moneyball**. Funciona como um olheiro: destaques, jogadores livres, jovens baratos, negociações e observados.
+
+*English: a Claude skill that reads your Football Manager 26/27 save file (read-only) and builds a moneyball scouting dashboard in Brazilian Portuguese.*
+
+Criada por **[davidrjp](https://github.com/davidrjp)**.
+
+**[Baixar a versão mais recente](https://github.com/davidrjp/football-manager-moneyball-claude/releases/latest/download/central-fm.zip)**
+
+## O que já foi testado
+
+| Ambiente | Situação |
+|---|---|
+| Mac com saves do FM 26 | Testado |
+| Windows | **Ainda não testado** |
+| Football Manager 27 | **Ainda não testado** |
+
+Se testar em um dos dois últimos, conte o resultado em Issues. Não anexe o seu save nem capturas que mostrem dados pessoais.
+
+## Como instalar
+
+1. Baixe o `central-fm.zip` pelo link acima.
+2. Adicione o arquivo às skills do Claude.
+3. Em uma conversa no seu computador, peça: "instale a central do Football Manager".
+
+Precisa do app do Claude, do Python 3.12 ou mais novo e de internet na instalação.
+
+## Segurança e privacidade
+
+- O programa **não abre portas** nem cria acesso remoto ao seu computador.
+- O save é copiado para uma pasta temporária e lido ali. O original não é alterado.
+- Os dados do save ficam no seu computador. Se você pedir ao Claude para analisar os jogadores, o que ele ler entra na conversa, como em qualquer conversa com o Claude.
+- A instalação baixa um complemento do PyPI, o repositório oficial de pacotes do Python.
+- O app que atualiza sozinho pede **acesso total** aos arquivos e programas do computador, para ver a pasta de saves e rodar o leitor. É uma permissão ampla. Se preferir não dar, atualize pelo atalho, sem o app.
+- Não publique o arquivo `Central.html` nem a pasta `Central FM`: eles contêm dados do seu save.
+
+Baixe só pela página de Releases deste repositório.
+
+## Créditos
+
+- Central: **[davidrjp](https://github.com/davidrjp)**.
+- Leitura do save: [fmsave](https://github.com/rhiever/fmsave), de Randal S. Olson e colaboradores, licença MIT.
+- Inspiração do método e views para importar no jogo: [FM26 Moneyball Spreadsheet and Views](https://www.fmscout.com/a-fm26-moneyball-spreadsheet-and-views.html), de Skidders1979. Baixe as views na página original.
+
+Projeto de fã, sem ligação com a Sports Interactive, a SEGA ou a Anthropic.

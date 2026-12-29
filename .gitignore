@@ -1,0 +1,13 @@
+# Dados do save e da instalação: nunca enviar
+*.fm
+Central.html
+!central-fm/assets/central.html
+dados.json
+historico.json
+observados.json
+temporada_passada.json
+diagnostico.json
+config.json
+.venv/
+__pycache__/
+.DS_Store

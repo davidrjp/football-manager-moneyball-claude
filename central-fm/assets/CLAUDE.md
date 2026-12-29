@@ -1,0 +1,11 @@
+# Central de observação do Football Manager
+
+Esta pasta é a central de observação do FM desta pessoa. Fale em português simples.
+
+- `Central.html`: a tela, gerada a cada leitura. Contém dados do save: não publique.
+- `sistema/`: programas e dados. `config.json` guarda ligas, países dos jovens e moeda. `central/dados.json` tem os jogadores da última leitura.
+- Para atualizar, na pasta `sistema`: `.venv\Scripts\python.exe -X utf8 central.py gerar`. Para conferir problemas, troque `gerar` por `diagnostico`.
+- Os saves são só para leitura. Nunca escreva neles.
+- Valores em `dados.json` estão em libras, e salários em libras por semana. Mostre sempre na moeda de `config.json`.
+- Para responder sobre contratações, leia `central/dados.json`: `jogadores`, `livres`, `jovens` e `negocios`. As notas de jovens só se comparam entre jovens.
+- Instalar, consertar ou mudar a central: use a skill `central-fm`, em `%USERPROFILE%\.claude\skills\central-fm\SKILL.md`.

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Central de observação FM</title>
+<meta name="claude:search" content="Central de observação para Football Manager. Mostra os 10 melhores jogadores de cada posição num campo de futebol azul, com filtros de idade, valor, liga e minutos, mostra jogadores livres, jovens de base baratos com datas das fornadas, as negociações fechadas, e acompanha a evolução dos observados a cada save. Funciona como app no computador, lendo os dados do próprio computador. Scouting, moneyball, olheiro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1230);--ink:light-dark(#0c1a4b,#eef2ff);--fraco:light-dark(#4d5a86,#a9b6e0);--linha:light-dark(#d5dcf2,#26346b);--campo:light-dark(#1b3fae,#16307f);--sup:light-dark(#eef2fd,#121d47);--ac:light-dark(#d3122a,#ff5b6b);--barra:light-dark(#1b3fae,#7f9dff);
+--rap:150ms;--med:220ms;--saida:cubic-bezier(.16,1,.3,1);--mola:cubic-bezier(.34,1.56,.64,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+button,select{font:inherit;color:inherit}button{cursor:pointer}button:active{opacity:.65}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+header{background:var(--campo);color:#fff;padding:18px 24px 0}
+.topo{max-width:1240px;margin:auto}.miolo{max-width:1288px;margin:auto}
+.topo{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+h1{font-size:34px;font-weight:700}#estado{font-size:15px;color:#dbe4ff;flex:1 1 260px}
+#estado button{background:#fff;color:#1b3fae;border:0;border-radius:6px;min-height:44px;padding:0 18px;font-weight:600;margin:4px 0 0 8px}
+nav{display:flex;gap:6px;width:100%;margin-top:8px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:5px solid transparent;color:#dbe4ff;font:600 21px "Barlow Condensed","Bahnschrift SemiCondensed","Arial Narrow",sans-serif;min-height:48px;padding:0 14px;white-space:nowrap;flex:none}
+nav [aria-selected=true]{color:#fff;border-color:#fff}
+.miolo{padding:24px}
+#destaques{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:32px;align-items:start}
+#campo{position:sticky;top:16px;aspect-ratio:68/94;background:var(--campo);border-radius:10px;overflow:hidden;color:#fff}
+#campo svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffffff30;stroke-width:.5}
+.vaga{position:absolute;translate:-50% -50%;width:29%;min-height:58px;background:none;border:0;color:#fff;padding:2px;text-align:center;line-height:1.1;border-radius:8px}
+.vaga b{display:block;width:44px;margin:0 auto 4px;border-radius:22px;background:#fff;color:#14307f;font:700 20px/32px "Barlow Condensed","Bahnschrift SemiCondensed","Arial Narrow",sans-serif}
+.vaga span{font-size:14px;font-weight:600;display:block;overflow-wrap:anywhere}.vaga small{font-size:13px;color:#dbe4ff}
+.vaga.sel b{background:#d3122a;color:#fff;box-shadow:0 0 0 3px #fff}
+.cab{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}h2{font-size:38px;font-weight:700}
+.sub{color:var(--fraco);font-size:15px;margin:4px 0 14px;max-width:68ch}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.filtros label{font-size:14px;color:var(--fraco)}
+select{display:block;width:100%;min-height:44px;margin-top:3px;background:var(--sup);color:var(--ink);border:1px solid var(--linha);border-radius:6px;padding:0 8px;font-size:16px}
+ol,ul{list-style:none;margin:0;padding:0}
+.jog{border-top:1px solid var(--linha);background:var(--bg)}
+.lin{display:grid;grid-template-columns:28px minmax(0,1fr) 110px 74px 48px;gap:12px;align-items:center;min-height:62px}
+.abre{display:contents}.pos{font:600 22px "Barlow Condensed","Bahnschrift SemiCondensed","Arial Narrow",sans-serif;color:var(--fraco);text-align:right}
+.nome{background:none;border:0;padding:8px 0;text-align:left;min-height:60px}.nome b{font-size:18px;font-weight:600;display:block;line-height:1.2}.nome small,.dado small{font-size:14px;color:var(--fraco);display:block}
+.dado{text-align:right;font-variant-numeric:tabular-nums}
+.nota{font:700 30px "Barlow Condensed","Bahnschrift SemiCondensed","Arial Narrow",sans-serif;text-align:right;color:var(--barra);font-variant-numeric:tabular-nums}
+.est{width:48px;height:48px;border:0;background:none;padding:0;display:grid;place-items:center}
+.est svg{width:26px;height:26px;grid-area:1/1;stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linejoin:round;transition:opacity var(--rap),filter var(--rap),transform var(--rap)}
+.est .cheia{fill:var(--ac);stroke:var(--ac)}.est[aria-pressed=false] .cheia,.est[aria-pressed=true] .vazia{opacity:0;filter:blur(4px);transform:scale(.8)}
+.est.pulso{animation:pulso var(--rap) var(--mola)}@keyframes pulso{40%{transform:scale(.86)}}
+.det{padding:4px 0 20px 40px}.det.abrindo{animation:cortina 260ms var(--saida)}@keyframes cortina{from{clip-path:inset(0 0 100% 0)}}
+.det p{margin:0 0 12px;color:var(--fraco);font-size:15px}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 28px}
+.met{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px}.met i{grid-column:1/-1;height:6px;background:var(--linha);border-radius:3px;margin-top:3px}.met i u{display:block;height:100%;background:var(--barra);border-radius:3px}
+.novo>*{animation:cortina var(--med) var(--saida) backwards}
+table.neg{width:100%;border-collapse:collapse;margin:0 0 8px}.neg th{font-size:14px;font-weight:500;color:var(--fraco);text-align:left;padding:6px 12px 6px 0}.neg td{border-top:1px solid var(--linha);padding:12px 12px 12px 0;vertical-align:top}.neg td b{font-size:18px;font-weight:600}.neg small{display:block;color:var(--fraco);font-size:14px}.neg .num{font-variant-numeric:tabular-nums}
+#negocios h2{font-size:30px;margin-top:30px}#negocios h2:first-child{margin-top:0}
+.tag{display:inline-block;font-size:14px;color:var(--ink);background:var(--sup);border:1px solid var(--linha);border-radius:4px;padding:1px 7px;margin:4px 6px 0 0}
+.forn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 20px;margin:0 0 6px}.forn div{border-top:4px solid var(--linha);padding-top:6px}.forn .perto{border-color:var(--ac)}.forn b{display:block;font-size:18px}.forn small{display:block;color:var(--fraco);font-size:14px}
+h3.outros{font-size:26px;font-weight:700;margin-top:32px}
+.vazio{padding:28px 0;color:var(--fraco);max-width:60ch}
+#listaobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:20px}
+.obs{border:1px solid var(--linha);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-content:start}
+.obs h3{font-size:26px;font-weight:700}.obs small{color:var(--fraco);font-size:14px;display:block}
+.obs svg.graf{grid-column:1/-1;width:100%;height:92px;overflow:visible}
+.graf path{fill:none;stroke:var(--barra);stroke-width:2.5}.graf circle{fill:var(--barra)}.graf text{fill:var(--fraco);font:13px Barlow,"Segoe UI",sans-serif}.graf .u{fill:var(--ink);font-weight:600;font-size:15px}
+.obs dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 0}.obs dt{font-size:14px;color:var(--fraco)}.obs dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}.obs dd small{font-weight:400}
+.aviso{grid-column:1/-1;font-size:14px;color:var(--ac);margin:6px 0 0}
+details{border-top:1px solid var(--linha);margin-top:28px;padding-top:12px;color:var(--fraco);font-size:15px}summary{min-height:44px;cursor:pointer;color:var(--ink);font-weight:600}details p{max-width:70ch;margin:0 0 10px}
+@media(max-width:600px){.neg thead{display:none}.neg tr{display:block;border-top:1px solid var(--linha);padding:10px 0}.neg td{display:block;border:0;padding:2px 0}}
+[hidden]{display:none!important}
+@media(max-width:940px){#destaques{grid-template-columns:minmax(0,1fr)}#campo{position:relative;top:0;max-width:430px;width:100%;margin:auto}}
+@media(max-width:600px){.miolo{padding:16px}header{padding:14px 16px 0}.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.lin{grid-template-columns:22px minmax(0,1fr) 46px 48px;gap:8px}.lin .dado{display:none}.det{padding-left:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style></head><body>
+<header><div class="topo"><h1>Central de observação</h1><div id="estado" role="status">Abrindo…</div>
+<nav role="tablist"><button role="tab" id="t-destaques" aria-selected="true">Destaques</button><button role="tab" id="t-livres" aria-selected="false">Livres</button><button role="tab" id="t-jovens" aria-selected="false">Jovens</button><button role="tab" id="t-negocios" aria-selected="false">Negociações</button><button role="tab" id="t-observados" aria-selected="false">Observados</button></nav></div></header>
+<main class="miolo" id="vazio"><p class="vazio" id="msg"></p></main>
+<main class="miolo" id="tela" hidden>
+<section id="destaques"><div id="campo"></div>
+<div><div class="cab"><h2 id="tit"></h2></div><p class="sub" id="sub"></p>
+<p id="espera" class="sub" hidden></p><div id="fornadas" data-so="jovens" hidden></div><div class="filtros">
+<label>Idade<select id="f-idade"><option value="99">Qualquer</option><option value="17">Até 17</option><option value="19">Até 19</option><option value="21">Até 21</option><option value="23">Até 23</option><option value="26">Até 26</option><option value="30">Até 30</option></select></label>
+<label data-so="destaques">Valor<select id="f-valor"></select></label>
+<label data-so="destaques">Liga<select id="f-liga"></select></label>
+<label data-so="destaques">Minutos<select id="f-min"></select></label>
+<label data-so="livres" hidden>País<select id="f-nac"></select></label>
+<label data-so="jovens" hidden>Clube fica em<select id="f-paisj"></select></label>
+<label data-so="jovens" hidden>Jeito de contratar<select id="f-brecha"><option value="">Qualquer</option><option value="fim">Contrato acaba em 6 meses</option><option value="fim0">Acaba e o clube não pode renovar</option><option value="amador">Sem contrato profissional</option><option value="base">Contrato de base</option><option value="multa">Multa baixa</option></select></label>
+<label data-so="jovens" hidden>Chegada<select id="f-novo"><option value="">Qualquer</option><option value="1">Fornada mais recente</option></select></label>
+<label data-so="livres" hidden>Minutos na temporada<select id="f-minl"></select></label></div>
+<ol id="lista"></ol><div id="semnota" hidden><h3 class="outros">Sem jogos para dar nota</h3><p class="sub" id="subsem"></p><ol id="listasem"></ol></div></div></section>
+<section id="negocios" hidden></section>
+<section id="observados" hidden><p class="sub" id="subobs"></p><div id="listaobs"></div></section>
+<details><summary>Como a nota é calculada</summary><div id="como"></div></details>
+</main>
+<script type="application/json" id="embutido"></script>
+<script type="module">
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const POS={GK:'Goleiro',CB:'Zagueiro',FB:'Lateral',CDM:'Volante',CM:'Meia',IF:'Ponta',ST:'Centroavante'};
+const VAGAS=[['ST',50,11],['IF',17,25],['IF',83,25],['CM',29,43],['CM',71,43],['CDM',50,57],['FB',15,69],['FB',85,69],['CB',34,80],['CB',66,80],['GK',50,92]];
+const LUG={GK:'GOL',DC:'ZAG',DL:'LE',DR:'LD',WBL:'ALE',WBR:'ALD',DM:'VOL',MC:'MC',ML:'ME',MR:'MD',AMC:'MEI',AML:'PE',AMR:'PD',STC:'CA',SW:'LÍB'};
+const guarda={ler(k){try{return JSON.parse(localStorage.getItem('central-'+k))}catch{return null}},por(k,v){try{localStorage.setItem('central-'+k,JSON.stringify(v))}catch{}}};
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let D=null,obs=new Set,pos=guarda.ler('pos')||'ST',aberto=null,modo='destaques',salvarObs=async()=>{};
+const num=n=>n.toLocaleString('pt-BR'),dec=(n,c=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+// o save guarda tudo em libras; aqui vira a moeda que a pessoa usa no jogo (config.json)
+const M=()=>D?.moeda||{simbolo:'£',cambio:1,salario:'semana'},local=v=>v*M().cambio,cifra=t=>M().simbolo+(M().simbolo.length>1?' ':'')+t;
+const curta=v=>cifra(v>=999500?`${dec(v/1e6,v%1e6?1:0)} mi`:v>=1e3?`${num(Math.round(v/1e3))} mil`:num(Math.round(v))),din=l=>l==null?'sem valor':curta(local(l));
+const paga=l=>{const s=M().salario,v=local(l)*({mes:52/12,ano:52}[s]||1),p=v>=1e4?100:v>=1e3?10:1;return`${cifra(num(Math.round(v/p)*p))} por ${{mes:'mês',ano:'ano'}[s]||'semana'}`};
+const dia=s=>s?s.split('-').reverse().join('/'):'?',curto=s=>s.slice(8)+'/'+s.slice(5,7);
+const noJogo=u=>!!D.jogo?.[u],vigiado=u=>noJogo(u)||obs.has(u);
+const estrela=(x)=>{const j=noJogo(x.u),v=vigiado(x.u),p='<path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/>';
+ return `<button class="est" data-estrela="${x.u}" aria-pressed="${v}" ${j?'aria-disabled="true"':''} title="${j?'Está na sua lista do jogo. Para tirar, remova no FM.':v?'Parar de observar':'Observar'}" aria-label="Observar ${e(x.n)}"><svg class="vazia" viewBox="0 0 24 24">${p}</svg><svg class="cheia" viewBox="0 0 24 24">${p}</svg></button>`};
+const SULAM=['Argentina','Brasil','Bolívia','Chile','Colômbia','Equador','Paraguai','Peru','Uruguai','Venezuela'];
+const doPais=x=>{const n=$('f-nac').value;return !n||(n==='sulam'?SULAM.includes(x.nac)&&x.nac!==D.meuPais:x.nac===n)};
+const livresDe=(g,nota)=>(D.livres||[]).filter(x=>!x.meu&&(nota?x.f[g]:!Object.keys(x.f).length&&x.g.includes(g))&&x.i<=+$('f-idade').value&&doPais(x)&&(!nota||x.min>=+$('f-minl').value));
+const SEIS=183*864e5,quando=s=>new Date(s+'T12:00'),recente=x=>x.i<=17&&x.ent&&quando(D.data)-quando(x.ent)<=120*864e5;
+const jovensDe=(g,nota)=>{const p=$('f-paisj').value,b=$('f-brecha').value;return(D.jovens||[]).filter(x=>!x.meu&&!x.ac&&x.b.length&&(nota?x.f[g]:!Object.keys(x.f).length&&x.g.includes(g))&&x.i<=+$('f-idade').value&&(!p||x.pais===p)&&(!b||x.b.some(k=>k[0]===b||b==='fim0'&&k[0]==='fim'&&!k[2]))&&(!$('f-novo').value||recente(x)))};
+const brecha=(b,x)=>({amador:'Sem contrato profissional',base:'Contrato de base',fim:`Contrato acaba em ${dia(x.fim)}${b[2]?`, clube pode renovar por ${b[2]} ano${b[2]>1?'s':''}`:''}`,multa:`Multa de ${din(b[1])}`})[b[0]];
+const tags=x=>(x.b||[]).map(b=>`<span class="tag">${brecha(b,x)}</span>`).join('')+(x.d18&&x.pais!==D.meuPais?`<span class="tag">Faz 18 em ${dia(x.d18)}</span>`:'');
+function filtrar(g){if(modo==='jovens')return jovensDe(g,1).sort((a,b)=>b.f[g][0]-a.f[g][0]);if(modo==='livres')return livresDe(g,1).sort((a,b)=>b.f[g][0]-a.f[g][0]);const i=+$('f-idade').value,v=+$('f-valor').value,l=$('f-liga').value,m=+$('f-min').value||D.minimo;
+ return D.jogadores.filter(x=>x.f[g]&&!x.meu&&D.pesos[x.liga]&&x.min>=m&&x.i<=i&&(!v||x.v!=null&&local(x.v)<=v)&&(!l||x.liga===l)).sort((a,b)=>b.f[g][0]-a.f[g][0])}
+function campo(listas){const usados=new Set;
+ $('campo').innerHTML=`<svg viewBox="0 0 68 88" preserveAspectRatio="none" aria-hidden="true"><path d="M3 3h62v82H3zM3 44h62M17 3v13h34V3M17 85V72h34v13M26 3v5h16V3M26 85v-5h16v5"/><circle cx="34" cy="44" r="8"/></svg>`+VAGAS.map(([g,x,y])=>{
+ const j=listas[g].find(k=>!usados.has(k.u));if(j)usados.add(j.u);
+ return `<button class="vaga ${g===pos?'sel':''}" data-pos="${g}" style="left:${x}%;top:${y}%" aria-label="Ver ${POS[g]}"><b>${j?Math.round(j.f[g][0]):'–'}</b><span>${j?e(j.n):'Ninguém'}</span><small>${POS[g]}</small></button>`}).join('')}
+const mets=(x,g)=>D.metricas[g].map(([n,p],i)=>{const v=x.f[g][3][i],c=x.f[g][4][i];return v==null?'':`<div class="met"><span>${e(n)}</span><b>${p?dec(v*100,0)+'%':dec(v,/total/.test(n)?0:2)}</b><i title="Melhor que ${c}% da posição"><u style="width:${c}%"></u></i></div>`}).join('');
+const detalhe=(x,g)=>`<div class="det"><p>${x.livre?`Temporada ${x.ano}: `:''}${num(x.min)} minutos, ${x.gol} gols, ${x.ast} assistências, nota média ${x.nm?dec(x.nm,2):'?'} no jogo. ${x.livre?`Sem contrato. Último clube: ${e(x.ult)}.`:x.jovem?`${x.min-x.ofi>0?`${num(x.min-x.ofi)} desses minutos foram em jogos não oficiais ou de base. `:''}Ganha ${paga(x.sal||0)}. ${x.fim?`Contrato até ${dia(x.fim)}.`:'Contrato sem data de fim.'}`:`Contrato até ${dia(x.fim)}.`} Joga de ${x.pos.map(p=>LUG[p]||p).map(e).join(', ')}.<br>Supera ${Math.min(99,x.f[g][2])}% dos ${x.jovem?'jovens':'jogadores'} da posição${x.jovem?`. Peso do nível dos jogos dele: ${dec(x.peso,2)}, em que 1 é a média`:x.f[g][1]!==x.f[g][0]?`. Sem o peso da liga${x.livre?` (${dec(x.peso,2)})`:''}, a nota seria ${dec(x.f[g][1],0)}`:''}.</p><div class="mets">${mets(x,g)}</div></div>`;
+function destaques(novo){espera();const L=Object.fromEntries(Object.keys(POS).map(g=>[g,filtrar(g)]));campo(L);const t=L[pos],lv=modo==='livres',jv=modo==='jovens',m=jv?D.minJovem||0:lv?+$('f-minl').value||D.minLivre||900:+$('f-min').value||D.minimo;
+ $('tit').textContent=POS[pos]+(lv?' livre':jv?' jovem':'');$('sub').textContent=jv?!D.jovens?'Não consegui ler os jovens deste save.':`${t.length?`Os ${Math.min(10,t.length)} melhores de ${num(t.length)}`:'Nenhum jovem'} com ${num(m)} minutos ou mais, de até ${D.idadeJovem} anos e com um jeito barato de contratar. A nota compara só com outros jovens e conta jogos do time principal, do sub‑20 e da base. Clique num nome para ver os detalhes.`:lv?!D.livres?'Não consegui ler os jogadores livres deste save.':`${t.length?`Os ${Math.min(10,t.length)} melhores de ${num(t.length)}`:'Nenhum jogador'} sem clube e sem contrato. A nota usa a temporada mais recente, esta ou a passada, em que ele jogou ${num(m)} minutos ou mais. Clique num nome para ver as estatísticas.`:`${t.length?`Os ${Math.min(10,t.length)} melhores de ${num(t.length)}`:'Nenhum jogador'} com ${num(m)} minutos ou mais. Clique num nome para ver as estatísticas, por 90 minutos. Barra cheia quer dizer melhor da posição.`;
+ $('lista').className=novo?'novo':'';
+ $('lista').innerHTML=t.slice(0,10).map((x,i)=>`<li class="jog" data-u="${x.u}" ${novo?`style="animation-delay:${Math.min(i,6)*40}ms"`:''}><div class="lin"><span class="pos">${i+1}</span><button class="nome" data-abre="${x.u}" aria-expanded="${aberto===x.u}"><b>${e(x.n)}</b><small>${x.livre?quem(x):x.jovem?quemj(x):`${x.i} anos, ${e(x.clube)}, ${e(x.liga.replace(' - ',' '))}`}</small>${x.jovem?tags(x):''}${x.ac?`<span class="tag">Já acertou com ${e(x.ac[0])}</span>`:''}</button><span class="dado">${x.livre?x.ano:din(x.v)}<small>${num(x.min)} min</small></span><span class="nota">${Math.round(x.f[pos][0])}</span>${estrela(x)}</div>${aberto===x.u?detalhe(x,pos):''}</li>`).join('')||(jv?!D.jovens?'':'<li class="vazio">Nenhum jovem passa por esses filtros. Mude o jeito de contratar, a idade ou o país.</li>':lv?D.livres?'<li class="vazio">Nenhum livre passa por esses filtros. Aumente a idade ou escolha outro país.</li>':'':'<li class="vazio">Ninguém passa por esses filtros. Aumente a idade ou o valor, ou diminua os minutos. Nas primeiras rodadas da temporada é normal a lista ficar curta.</li>');
+ const s=lv||jv?(lv?livresDe(pos,0):jovensDe(pos,0)).sort((a,b)=>b.rep-a.rep):[];$('semnota').hidden=!s.length;$('subsem').textContent=jv?`Jovens com menos de ${num(D.minJovem||0)} minutos, como os da fornada mais recente. Estão em ordem de reputação, que é a melhor pista enquanto eles não jogam.`:`Livres com menos de ${num(D.minLivre||900)} minutos em jogos oficiais nesta temporada e na passada, ou sem estatísticas completas. Estão em ordem de reputação.`;
+ $('listasem').innerHTML=s.slice(0,10).map(x=>`<li class="jog"><div class="lin"><span class="pos"></span><div class="nome"><b>${e(x.n)}</b><small>${jv?quemj(x):quem(x)}</small>${jv?tags(x):''}</div><span class="dado">${jv?din(x.v):x.ano||'–'}<small>${num(x.min)} min</small></span><span></span>${estrela(x)}</div></li>`).join('')}
+const quemj=x=>[`${x.i} anos`,x.clube,x.pais].filter(Boolean).map(e).join(', ');
+function espera(){const j=l=>new Intl.ListFormat('pt-BR').format(l),a=D.atrasados||[],z=D.zerados||[],t=[];
+ if(a.length)t.push(`${j(a)}: o jogo ainda guarda os números da temporada passada, então ${a.length>1?'esses países ficam':'o país fica'} de fora até virar.`);
+ if(z.length)t.push(`${j(z)}: a temporada nova ainda não tem jogos. A lista enche com as rodadas.`);
+ $('espera').textContent=t.join(' ');$('espera').hidden=!t.length||modo==='livres'}
+function fornadas(){const h=quando(D.data),l=(D.fornadas||[]).map(f=>{const ano=(s,k)=>{const d=quando(s);d.setFullYear(d.getFullYear()+k);return d};let a=quando(f.ini),b=quando(f.fim);const agora=h>=a&&h<=b;if(!agora){a=ano(f.ini,1);b=ano(f.fim,1)}return{...f,a,b,ha:Math.round((h-quando(f.fim))/864e5),falta:agora?0:Math.round((a-h)/864e5)}}).sort((x,y)=>x.falta-y.falta);
+ const c=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+ $('fornadas').innerHTML=l.length?`<h3 class="outros" style="margin-top:4px">Próximas fornadas</h3><p class="sub">As datas foram calculadas pelas últimas assinaturas em grupo de garotos neste save e repetidas no próximo ano. São uma estimativa. Salve o jogo logo depois delas para ver quem chegou.</p><div class="forn">${l.map((f,i)=>`<div class="${f.falta<=60||f.ha<=60?'perto':''}"><b>${e(f.pais)}</b>${c(f.a)}${c(f.a)===c(f.b)?'':' a '+c(f.b)}<small>${f.falta?`daqui a ${f.falta} dias`:'acontecendo agora'}</small>${f.falta&&f.ha<=60?`<small>a última acabou há ${f.ha} dias</small>`:''}<small>na última: ${f.top.slice(0,2).map(t=>`${e(t[0])} em ${curto(t[1])}`).join(', ')}</small></div>`).join('')}</div>`:''}
+function negocios(){const N=D.negocios,el=$('negocios');if(!N){el.innerHTML='<p class="vazio">Não consegui ler as negociações. Isso acontece quando o save não tem um clube treinado.</p>';return}
+ const T=new Map([...(D.jovens||[]),...(D.livres||[]),...D.jogadores].map(x=>[x.u,x])),nota=u=>{const x=T.get(u);if(!x)return'–';const g=Object.keys(x.f).sort((a,b)=>x.f[b][0]-x.f[a][0])[0];return g?`<b>${dec(x.f[g][0],0)}</b><small>${POS[g]}${x.jovem?', entre jovens':x.livre?`, em ${x.ano}`:''}</small>`:'–'};
+ const lug=x=>x.pos.slice(0,3).map(p=>LUG[p]||p).map(e).join(', '),tab=(cab,l)=>`<table class="neg"><thead><tr>${cab.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${l.join('')}</tbody></table>`;
+ const obsv=[...T.values()].filter(x=>x.ac&&!x.meu&&vigiado(x.u)),sal=x=>x.sal?`<span class="num">${paga(x.sal)}</span>`:'–';
+ const como={livre:'Estava sem clube',fim:'Fim de contrato, sem taxa',compra:'Transferência acertada'};
+ el.innerHTML=`<h2>Chegando (${N.chegando.length})</h2>`+(N.chegando.length?tab(['Jogador','Vem de','Contrato com você','Salário','Nota'],N.chegando.map(x=>`<tr><td><b>${e(x.n)}</b><small>${x.i} anos, ${lug(x)}</small></td><td>${e(x.clube)}<small>${como[x.tipo]}</small></td><td>${dia(x.dia)} a ${dia(x.fim)}${x.outros.length?`<small>Também assinou com ${e(x.outros.join(', '))}</small>`:''}</td><td>${sal(x)}</td><td>${nota(x.u)}</td></tr>`)):'<p class="vazio">Ninguém acertado para chegar.</p>')
+ +(N.chegando.length?`<p class="sub">Eles saíram das listas de Destaques, Livres e Jovens.</p>`:'')
+ +`<h2>Saindo (${N.saindo.length})</h2>`+(N.saindo.length?tab(['Jogador','Vai para','A partir de'],N.saindo.map(x=>`<tr><td><b>${e(x.n)}</b><small>${x.i} anos, ${lug(x)}</small></td><td>${e(x.destino.join(' ou '))}</td><td>${dia(x.dia)}</td></tr>`)):'<p class="vazio">Ninguém do seu elenco assinou com outro clube.</p>')
+ +`<h2>Chegaram nos últimos 6 meses (${N.recentes.length})</h2>`+(N.recentes.length?tab(['Jogador','Chegou em','Contrato até','Salário'],N.recentes.map(x=>`<tr><td><b>${e(x.n)}</b><small>${x.i} anos, ${lug(x)}</small></td><td>${dia(x.dia)}</td><td>${dia(x.fim)}</td><td>${sal(x)}</td></tr>`)):'<p class="vazio">Nenhuma chegada nesse período.</p>')
+ +(obsv.length?`<h2>Observados que acertaram com outro clube (${obsv.length})</h2>`+tab(['Jogador','Vai para','A partir de'],obsv.map(x=>`<tr><td><b>${e(x.n)}</b><small>${x.i} anos, ${e(x.clube)}</small></td><td>${e(x.ac[0])}</td><td>${dia(x.ac[1])}</td></tr>`)):'')
+ +(N.ofertas?.length?`<h2>Contratos oferecidos, sem resposta (${N.ofertas.length})</h2>`+tab(['Jogador','Clube atual','Começaria em','Salário'],N.ofertas.map(x=>`<tr><td><b>${e(x.n)}</b><small>${x.i} anos, ${lug(x)}</small></td><td>${e(x.clube)}</td><td>${dia(x.dia)}</td><td>${sal(x)}</td></tr>`)):'')
+ +(N.propostas?`<h2>Propostas em andamento (${N.propostas.length})</h2>`+(N.propostas.length?tab(['Jogador','De','Para','Valor','Situação'],N.propostas.map(x=>`<tr><td><b>${e(x.n||'Jogador '+x.u)}</b></td><td>${e(x.de||'?')}</td><td>${e(x.para||'?')}</td><td>${x.emp?'Empréstimo':din(x.v)}</td><td>${{0:'Esperando resposta do clube',5:'Clube aceitou, falta o contrato'}[x.st]||'Em andamento'}${x.dia?`<small>feita em ${dia(x.dia)}</small>`:''}</td></tr>`)):'<p class="vazio">Nenhuma proposta em andamento.</p>'):'')
+ +`<p class="sub" style="margin-top:20px">${D.fm27?'Um contrato aceito pelo jogador ainda pode depender da confirmação do clube.'+(N.propostas?'':' Não consegui ler as propostas em andamento deste save.'):'Só conta como fechado o contrato que o jogador aceitou. A conversa entre os clubes não aparece no FM 26.'}</p>`}
+const quem=x=>[`${x.i} anos`,x.nac,x.ult&&'último clube '+x.ult].filter(Boolean).map(e).join(', ');
+function abrir(u){const antes=new Map([...$('lista').children].map(l=>[l.dataset.u,l.getBoundingClientRect().top])),y=scrollY;aberto=aberto===u?null:u;destaques();
+ if(aberto)$('lista').querySelector('.det')?.classList.add('abrindo');
+ $('lista').querySelector(`[data-abre="${u}"]`)?.focus({preventScroll:true});
+ if(!calmo)for(const l of $('lista').children){const d=antes.get(l.dataset.u)-l.getBoundingClientRect().top;if(d)l.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})}}
+function grafico(x){const h=x.h.filter(p=>p[2]!=null);if(!h.length)return'';const W=320,n=D.datas.length,ys=h.map(p=>p[2]),mn=Math.min(...ys)-4,mx=Math.max(...ys)+4,X=i=>n<2?W/2:16+i*(W-52)/(n-1),Y=v=>60-(v-mn)/(mx-mn)*42;
+ const u=h.at(-1),r=n>6?Math.ceil(n/5):1;return `<svg class="graf" viewBox="0 0 ${W} 86" role="img" aria-label="Nota a cada save"><path d="M${h.map(p=>X(p[0])+' '+Y(p[2])).join('L')}"/>${h.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[2])}" r="4"/>`).join('')}<text class="u" x="${X(u[0])+9}" y="${Y(u[2])+5}">${dec(u[2],0)}</text>${D.datas.map((d,i)=>(n-1-i)%r?'':`<text x="${X(i)}" y="83" text-anchor="middle">${curto(d)}</text>`).join('')}</svg>`}
+const muda=(d,f)=>d==null?'':d===0?'<small>igual</small>':`<small>${d>0?'+':'−'}${f(Math.abs(d))}</small>`;
+function observados(){const ja=new Set(D.jogadores.map(x=>x.u)),t=[...D.jogadores,...[...(D.livres||[]),...(D.jovens||[])].filter(x=>!ja.has(x.u)).map(x=>({...x,h:[]}))].filter(x=>vigiado(x.u)).sort((a,b)=>(b.h.at(-1)?.[2]??-1)-(a.h.at(-1)?.[2]??-1));
+ $('t-observados').textContent=`Observados (${t.length})`;
+ const cab=D.jogo===null?'Não consegui ler a sua lista de observados deste save, então aqui estão só os que você marcou com a estrela.':'Sua lista de observados do jogo entra sozinha a cada save. Quem você marca com a estrela aqui também aparece.';
+ $('subobs').textContent=cab+(D.datas.length>1?' As variações comparam com o save anterior.':'');
+ $('listaobs').innerHTML=t.map(x=>{const a=x.h.at(-1),b=x.h.at(-2),dif=(i)=>a&&b&&a[i]!=null&&b[i]!=null?a[i]-b[i]:null,g=Object.keys(x.f).sort((p,q)=>x.f[q][0]-x.f[p][0])[0],av=[];
+ if(x.livre)av.push(x.ano?`Está livre. Os números são da temporada ${x.ano}, pelo ${e(x.ult)}.`:'Está livre.');else if(x.jovem){if(Object.keys(x.f).length)av.push('A nota compara só com outros jovens.')}else if(x.min<D.minimo)av.push(`Só ${num(x.min)} minutos: a nota ainda diz pouco.`);
+ if(b&&a&&b[6]!==a[6])av.push(`Trocou de clube: saiu de ${e(b[6])}.`);
+ if(D.negocios?.chegando.some(c=>c.u===x.u))av.push('Fechado com você.');else if(x.ac)av.push(`Já acertou com ${e(x.ac[0])} para ${dia(x.ac[1])}.`);
+ else if(x.fim&&(new Date(x.fim)-new Date(D.data))/864e5<=183)av.push('Contrato acaba em menos de 6 meses.');
+ return `<article class="obs"><div><h3>${e(x.n)}</h3><small>${g?POS[g]+', ':''}${x.i} anos, ${e(x.clube)}</small><small>${noJogo(x.u)?'Na sua lista do jogo':'Marcado na central'}</small></div>${estrela(x)}${grafico(x)}<dl><div><dt>Minutos</dt><dd>${num(x.min)}${muda(dif(1),num)}</dd></div><div><dt>Gols</dt><dd>${x.gol}${muda(dif(4),num)}</dd></div><div><dt>Valor</dt><dd>${din(x.v)}${muda(dif(3),din)}</dd></div></dl>${av.length?`<p class="aviso">${av.join(' ')}</p>`:''}<small style="grid-column:1/-1">${x.livre?'Sem contrato':`Contrato até ${dia(x.fim)}`}</small></article>`}).join('')||'<p class="vazio">Você ainda não observa ninguém. Marque a estrela de um jogador nos Destaques, Livres ou Jovens, ou coloque na lista de observados do FM.</p>'}
+function aba(n){for(const k of['destaques','livres','jovens','negocios','observados'])$('t-'+k).setAttribute('aria-selected',k===n);
+ const lista=!['observados','negocios'].includes(n);$('observados').hidden=n!=='observados';$('negocios').hidden=n!=='negocios';$('destaques').hidden=!lista;$('t-'+n).scrollIntoView({block:'nearest',inline:'nearest'});
+ if(lista){if(modo!==n)aberto=null;modo=n;for(const l of document.querySelectorAll('[data-so]'))l.hidden=l.dataset.so!==n;if(D)destaques()}guarda.por('aba',n)}
+function mostrar(d,novo){D=d;const f=guarda.ler('filtros')||{};
+ $('f-liga').innerHTML='<option value="">Todas</option>'+Object.keys(D.pesos).map(l=>`<option value="${e(l)}">${e(l.replace(' - ',' '))}</option>`).join('');
+ $('f-min').innerHTML=`<option value="0">Automático (${num(D.minimo)})</option>`+[90,300,500,1000,1500,2000,3000].map(m=>`<option value="${m}">${num(m)} ou mais</option>`).join('');
+ const pc={};for(const x of D.livres||[])if(x.nac)pc[x.nac]=(pc[x.nac]||0)+1;
+ const eu=D.meuPais;$('f-nac').innerHTML='<option value="">Todos</option>'+(eu?`<option value="${e(eu)}">${e(eu)}</option>`:'')+(SULAM.includes(eu)?`<option value="sulam">América do Sul, sem ${e(eu)}</option>`:'')+Object.keys(pc).filter(n=>n!==eu).sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${e(n)}">${e(n)}</option>`).join('');
+ $('f-paisj').innerHTML='<option value="">Qualquer país</option>'+[...new Set((D.jovens||[]).map(x=>x.pais))].sort((a,b)=>a===eu?-1:b===eu?1:a.localeCompare(b)).map(n=>`<option value="${e(n)}">${e(n)}</option>`).join('');
+ $('f-minl').innerHTML=`<option value="0">${num(D.minLivre||900)} ou mais</option>`+[1500,2000,3000].map(m=>`<option value="${m}">${num(m)} ou mais</option>`).join('');
+ const passos=[7e4,14e4,4e5,1e6,3e6,1e7,3e7].map(v=>{v=local(v);const p=10**Math.floor(Math.log10(v)),k=v/p;return(k<1.5?1:k<3.5?2:k<7.5?5:10)*p});
+ $('f-valor').innerHTML='<option value="0">Qualquer</option>'+[...new Set(passos)].map(v=>`<option value="${v}">Até ${curta(v)}</option>`).join('');
+ for(const k in f){const s=$(k);if(s&&[...s.options].some(o=>o.value===f[k]))s.value=f[k]}
+ $('como').innerHTML=`<p>Cada estatística tem um peso por posição, tirado da planilha Moneyball de Skidders1979 (FMScout). O resultado vira uma escala em que 50 é a média da posição, depois é multiplicado pelo peso da liga.</p><p>Peso das ligas: ${Object.entries(D.pesos).sort((a,b)=>b[1]-a[1]).map(([l,p])=>e(l.replace(' - ',' '))+' '+dec(p,2)).join('; ')}. Ele vem da qualidade média dos jogadores de cada liga no seu save, com ${e(D.base||'a liga mais forte')} valendo 1.</p><p>O mínimo automático de minutos é 37% do que um time típico dessas ligas já jogou (${num(D.tipico)} minutos hoje), então ele cresce com a temporada. Seu elenco não aparece nos Destaques.</p><p>Nos Livres, a conta é a mesma, comparando com os jogadores dessas ligas hoje. Como eles já saíram do clube, os números são de uma temporada só, esta ou a passada, em liga, copa e continental. O peso é o da liga do último clube, em qualquer país, e aparece quando você abre o jogador.</p><p>Nos Jovens, a comparação é só entre jogadores de até ${D.idadeJovem} anos de clubes destes países: ${D.paisesJovens.map(e).join(', ')}, com ${num(D.minJovem||0)} minutos ou mais. Entram os jogos do time principal, do sub-20, do sub-17 e os não oficiais, com um peso pelo nível de cada um. Essa nota não se compara com a dos Destaques. Só aparece quem tem contrato que acaba em até 6 meses, contrato de base, vínculo sem contrato profissional ou multa de até ${din(D.multaBaixa)}.</p>`;
+ $('vazio').hidden=true;$('tela').hidden=false;destaques(novo);observados();negocios();fornadas()}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+ if(t.id.startsWith('t-'))aba(t.id.slice(2));
+ else if(d.pos){pos=d.pos;aberto=null;guarda.por('pos',pos);destaques();if(innerWidth<=940)$('tit').scrollIntoView({block:'start'})}
+ else if(d.abre)abrir(+d.abre);
+ else if(d.estrela){const u=+d.estrela;if(noJogo(u))return;const liga=!obs.has(u);liga?obs.add(u):obs.delete(u);
+  const pintar=()=>{for(const b of document.querySelectorAll(`#destaques [data-estrela="${u}"]`)){b.setAttribute('aria-pressed',obs.has(u));b.title=obs.has(u)?'Parar de observar':'Observar'}};
+  pintar();t.classList.remove('pulso');void t.offsetWidth;t.classList.add('pulso');setTimeout(()=>{observados();negocios()},t.closest('#listaobs')?160:0);
+  try{await salvarObs([...obs])}catch(er){liga?obs.delete(u):obs.add(u);pintar();observados();estado('Não consegui guardar a estrela: '+er.message)}}});
+for(const s of document.querySelectorAll('.filtros select'))s.addEventListener('change',()=>{aberto=null;guarda.por('filtros',Object.fromEntries([...document.querySelectorAll('.filtros select')].map(s=>[s.id,s.value])));destaques()});
+function estado(t,rot,fn){$('estado').textContent=t;if(rot){const b=document.createElement('button');b.textContent=rot;b.onclick=()=>{b.disabled=true;fn()};$('estado').append(b)}}
+const recado=t=>{$('msg').textContent=t};
+aba(['livres','jovens','negocios','observados'].includes(guarda.ler('aba'))?guarda.ler('aba'):'destaques');
+const pronto=()=>estado(`${D.clube}, save de ${dia(D.data)}. `+(vigia?'Atualiza sozinha quando você salvar o jogo.':'Cópia local: para atualizar, abra “Atualizar central”.'));
+let vigia=false;
+function icone(){const c=document.createElement('canvas');c.width=c.height=256;const k=c.getContext('2d');k.fillStyle='#1b3fae';k.beginPath();k.roundRect(0,0,256,256,56);k.fill();k.strokeStyle='#fff';k.lineWidth=9;k.strokeRect(48,34,160,188);k.beginPath();k.moveTo(48,128);k.lineTo(208,128);k.stroke();k.fillStyle='#d3122a';k.beginPath();k.arc(128,128,38,0,7);k.fill();k.stroke();return c.toDataURL('image/png')}
+async function app(dk){const casa=await dk.os.homedir(),S=casa+'/Central FM/sistema',F=S+'/central/',win=await dk.os.platform()==='win32',J=JSON.parse((await dk.fs.readFile(S+'/config.json','utf8')).replace(/^\uFEFF/,'')).jogos;
+ salvarObs=u=>dk.fs.writeFile(F+'observados.json',JSON.stringify({uids:u}),'utf8');
+ const carregar=async novo=>{const d=JSON.parse(await dk.fs.readFile(F+'dados.json','utf8'));try{obs=new Set(JSON.parse(await dk.fs.readFile(F+'observados.json','utf8')).uids)}catch{obs=new Set}mostrar(d,novo);vigia=true;pronto()};
+ try{await carregar()}catch(er){if(!/ENOENT/.test(er.message))throw er;recado('Preparando a primeira leitura do seu save.')}
+ let ocupado=false,ant='',falhou='';
+ const olhar=async()=>{if(ocupado)return;ocupado=true;try{
+  const fs=[];for(const f of await dk.fs.readdir(J))if(f.name.endsWith('.fm')&&!f.name.includes('overwrite backup')){const s=await dk.fs.stat(J+'/'+f.name);fs.push([s.mtimeMs,s.size,f.name])}
+  if(!fs.length)return;const [m,t]=fs.sort((a,b)=>b[0]-a[0])[0],chave=m+'/'+t;
+  if(D&&D.versao>=4&&Math.abs(m/1000-D.mtime)<.01||chave===falhou)return;
+  if(chave!==ant){ant=chave;estado('Save novo encontrado. Esperando o jogo terminar de gravar…');return}
+  estado('Lendo o save novo. Pode levar uns 3 minutos…');
+  const cmd=timeout=>dk.childProcess.exec((win?'.venv\\Scripts\\python.exe':'.venv/bin/python')+' -X utf8 -W ignore central.py gerar',{cwd:S,timeout}),r=await cmd(600000).catch(er=>{if(/EINVAL/.test(er.message))return cmd(240000);throw er});
+  if(r.code!==0){falhou=chave;const l=(r.stderr||r.stdout||'').trim().split('\n').at(-1).slice(0,200);estado('Não consegui ler este save: '+l+' ','Tentar de novo',()=>{falhou='';ant=chave;olhar()});return}
+  await carregar(true)}catch(er){estado('Não consegui acompanhar os saves: '+er.message)}finally{ocupado=false}};
+ olhar();setInterval(olhar,8000);document.addEventListener('visibilitychange',()=>document.hidden||olhar())}
+async function inicio(){const emb=$('embutido').textContent.trim();
+ if(emb){const x=JSON.parse(emb);obs=new Set(guarda.ler('obs')||x.obs.uids);salvarObs=async u=>guarda.por('obs',u);mostrar(x.dados);pronto();return}
+ estado('Conectando…');const dk=await window.claude?.use('desktop');
+ if(dk?.fs){dk.app.dock.setIcon(icone()).catch(()=>{});const liga=async()=>{try{const p=await dk.permissions.request(['full-access']);if(p['full-access']!=='granted'){recado('Sem a permissão eu não consigo ler o save. Você pode ligar em Permissões.');estado('Sem acesso aos arquivos. ','Abrir permissões',()=>dk.permissions.manage().then(liga,liga));return}$('msg').textContent='';await app(dk)}catch(er){estado('Não consegui abrir os dados: '+er.message+' ','Tentar de novo',liga)}};
+  if(await dk.permissions.state('full-access')==='granted')liga();else{recado('A central lê os saves do Football Manager neste computador e roda o leitor que está na pasta Central FM. O Claude vai pedir a sua permissão para isso. Nada sai do computador.');estado('Falta conectar. ','Conectar ao jogo',liga)}return}
+ const st=await dk?.install?.state().catch(()=>null);
+ recado('Seus dados ficam no computador, por isso a central funciona como app instalado. Depois de instalar, abra e clique em “Conectar ao jogo”.');
+ if(st==='available')estado('','Instalar como app',()=>dk.install.request().then(r=>r==='installed'?estado('Instalando. Depois abra o app pela lista de aplicativos.'):inicio()));
+ else if(st==='installed')estado('Já está instalada. ','Abrir o app',()=>dk.install.open?.().then(()=>inicio()));
+ else estado('Abra esta página no app do Claude para instalar.')}
+inicio().catch(er=>estado('Algo deu errado: '+er.message));
+</script></body></html>
