@@ -4,6 +4,8 @@ Skill para o Claude que lê o seu save do **Football Manager 26 ou 27** e monta 
 
 *English: a Claude skill that reads your Football Manager 26/27 save file (read-only) and builds a moneyball scouting dashboard in Brazilian Portuguese.*
 
+[![Downloads](https://img.shields.io/github/downloads/davidrjp/football-manager-moneyball-claude/total?label=downloads)](https://github.com/davidrjp/football-manager-moneyball-claude/releases)
+
 Criada por **[davidrjp](https://github.com/davidrjp)**.
 
 **[Baixar a versão mais recente](https://github.com/davidrjp/football-manager-moneyball-claude/releases/latest/download/central-fm.zip)**
