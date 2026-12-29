@@ -21,7 +21,7 @@ Fale em português simples. Peça autorização antes de instalar programas e an
 
 ## O que ainda não foi testado
 
-Este pacote foi testado em um Mac com saves do FM 26, com outros pesos de nota. **Não foi testado no Windows nem com o FM 27.** Os pontos incertos, cada um com alternativa abaixo:
+Este pacote foi testado em um Mac com saves do FM 26. **Não foi testado no Windows nem com o FM 27.** Os pontos incertos, cada um com alternativa abaixo:
 
 1. Quais dados o fmsave entrega na versão exata do FM 27 da pessoa (passo 3).
 2. Se views feitas no FM 26 importam no FM 27 (passo 5, opcional).
@@ -160,7 +160,7 @@ Cria `Central FM\Central.html`. Abra e confira com a pessoa. Isto prova que a le
 - **Jovens:** confira a data do fim do contrato ou a multa de dois deles. As regras de pré-contrato e de menores de 18 mudam de país para país, então a aba aponta oportunidades, e não garante que o jogo deixe contratar.
 - **Fornadas:** as datas são estimadas pelas assinaturas em grupo de garotos no último ano. Na primeira temporada podem faltar ou estar erradas. Diga isso.
 
-**Entre temporadas** é normal a aba Destaques ficar vazia ou curta, porque o jogo zera as estatísticas. A central guarda os pesos e as médias da última temporada lida para continuar avaliando os livres. Por isso vale salvar o jogo e atualizar a central antes de a temporada acabar.
+**Entre temporadas** é normal a aba Destaques ficar vazia ou curta, porque o jogo zera as estatísticas. A central guarda os pesos e as médias da última temporada lida para continuar avaliando os livres. Por isso vale salvar o jogo e atualizar a central antes de a temporada acabar. Se a primeira leitura for logo depois da virada, as ligas que acabaram de zerar não são reconhecidas e devem entrar após algumas rodadas: avise a pessoa.
 
 ## Passo 5 (opcional): views de moneyball no jogo
 

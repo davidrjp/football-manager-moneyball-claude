@@ -12,9 +12,11 @@ Criada por **[davidrjp](https://github.com/davidrjp)**.
 
 | Ambiente | Situação |
 |---|---|
-| Mac com saves do FM 26 | Testado com uma versão anterior das notas |
+| Mac com saves do FM 26 | Testado |
 | Windows | **Ainda não testado** |
 | Football Manager 27 | **Ainda não testado** |
+
+**Limite conhecido:** logo depois da virada de temporada, o jogo zera as estatísticas. Se a primeira leitura for nesse momento, as ligas que acabaram de zerar não aparecem. Elas devem entrar depois de algumas rodadas.
 
 Se testar em um dos dois últimos, conte o resultado em Issues. Não anexe o seu save nem capturas que mostrem dados pessoais.
 
