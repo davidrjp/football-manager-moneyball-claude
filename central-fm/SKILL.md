@@ -1,6 +1,6 @@
 ---
 name: central-fm
-description: Instala e mantém a central de observação do Football Manager 27 (ou 26) no Windows. Lê o save com o fmsave, instala as views de moneyball e gera uma tela com os melhores jogadores por posição, livres, jovens baratos, negociações e observados. Também ajuda a criar o projeto Football Manager no Claude. Use quando a pessoa pedir para instalar, gerar, atualizar ou consertar a central do FM, importar as views de moneyball ou ler o save do Football Manager.
+description: Instala e mantém a central de observação do Football Manager 27 (ou 26) no Windows. Lê o save com o fmsave e gera uma tela com os melhores jogadores por posição, livres, jovens baratos, negociações e observados. Também ajuda a criar o projeto Football Manager no Claude. Use quando a pessoa pedir para instalar, gerar, atualizar ou consertar a central do FM, importar views de moneyball ou ler o save do Football Manager.
 ---
 
 # Central de observação do FM
@@ -17,14 +17,14 @@ Tudo é lido do save, no computador da pessoa. Os scripts copiam o save para uma
 
 Ela precisa rodar no computador onde está o jogo: use a aba Code do app do Claude no Windows. Se você estiver em um ambiente na nuvem, sem acesso à pasta Documentos da pessoa, pare e mostre a ela como abrir a conversa no computador (passo 0).
 
-Fale em português simples. Peça autorização antes de instalar programas e antes de controlar a tela. Dentro do jogo, faça só a importação das views (passo 5).
+Fale em português simples. Peça autorização antes de instalar programas e antes de controlar a tela. Dentro do jogo, faça só a importação das views, se a pessoa quiser (passo 5).
 
 ## O que ainda não foi testado
 
-Este pacote foi testado em um Mac com saves do FM 26. **Não foi testado no Windows nem com o FM 27.** Os pontos incertos, cada um com alternativa abaixo:
+Este pacote foi testado em um Mac com saves do FM 26, com outros pesos de nota. **Não foi testado no Windows nem com o FM 27.** Os pontos incertos, cada um com alternativa abaixo:
 
 1. Quais dados o fmsave entrega na versão exata do FM 27 da pessoa (passo 3).
-2. Se as views, feitas no FM 26, importam no FM 27 (passo 5).
+2. Se views feitas no FM 26 importam no FM 27 (passo 5, opcional).
 3. Se a lista de observados do jogo sai do save do FM 27 (passo 4).
 4. Se você consegue controlar o FM 27 pela tela no Windows (passo 5).
 5. Se a central funciona instalada como app no Windows (passo 6).
@@ -63,7 +63,7 @@ Quem instalou a versão anterior (só Destaques e Observados) não precisa recom
 1. Faça o passo 0, se ainda não houver o projeto.
 2. Rode o passo 2. Ele troca os programas e atualiza o fmsave, e mantém ligas, estrelas e histórico.
 3. Faça os passos 3 e 4, incluindo a moeda e os países dos jovens.
-4. Pule o passo 5 se as views já estão no jogo.
+4. O passo 5 é opcional: pule se a pessoa não quiser views ou já as tiver.
 5. No passo 6, publique o novo `central.html` como nova versão do mesmo artefato. Sem isso o app continua com a tela antiga.
 
 ## Passo 1: Python
@@ -80,7 +80,7 @@ A pessoa precisa ter ao menos um save no computador. Rode, a partir da pasta des
 py -3.13 -X utf8 scripts\preparar.py
 ```
 
-O script acha a pasta do FM (27 primeiro, depois 26), cria `%USERPROFILE%\Central FM`, instala o fmsave que vem no pacote, copia as 14 views para a pasta `views` do jogo e cria o atalho `Atualizar central.bat` e um `CLAUDE.md`, que orienta as próximas conversas nessa pasta. O complemento `backports-zstd` é baixado do PyPI, então precisa de internet. Pode rodar de novo sem perder dados.
+O script acha a pasta do FM (27 primeiro, depois 26), cria `%USERPROFILE%\Central FM`, instala o fmsave que vem no pacote e cria o atalho `Atualizar central.bat` e um `CLAUDE.md`, que orienta as próximas conversas nessa pasta. O complemento `backports-zstd` é baixado do PyPI, então precisa de internet. Pode rodar de novo sem perder dados.
 
 - **Não achou a pasta do FM:** pergunte onde ela está. No jogo, o caminho aparece nas Preferências (procure por "localização"). Passe `--fm "CAMINHO"`, com a pasta que contém `games`.
 - **Mostrou a pasta do FM 26 e a pessoa joga o 27:** passe `--fm` com a do 27.
@@ -97,11 +97,11 @@ cd "%USERPROFILE%\Central FM\sistema"
 (No PowerShell, use `$env:USERPROFILE`.) Leva de um a três minutos e grava `diagnostico.json`. Leia assim:
 
 - `resultado: OK`: siga.
-- `resultado: NÃO DÁ`: falta um dado essencial. Atualize o fmsave com `.venv\Scripts\python.exe -m pip install -U fmsave` e repita. As versões novas saem com frequência e ampliam o FM 27. Se continuar, explique que essa versão do jogo ainda não é lida, mostre o erro e pare. As views continuam úteis.
+- `resultado: NÃO DÁ`: falta um dado essencial. Atualize o fmsave com `.venv\Scripts\python.exe -m pip install -U fmsave` e repita. As versões novas saem com frequência e ampliam o FM 27. Se continuar, explique que essa versão do jogo ainda não é lida, mostre o erro e pare.
 - `resultado: SEM LIGAS`: pode ser começo de temporada ou liga sem estatística detalhada. Peça um save de algumas rodadas depois.
 - `tabelas_das_ligas` com erro: a central junta os jogadores por país em vez de por liga. Avise a pessoa.
 - `preenchido_%` baixo em nome, idade ou posições: a leitura está ruim, trate como falha. Em `capacidade`, as ligas ficam todas com peso 1.
-- `estatisticas_vazias`: contam como zero na nota. "Pênaltis defendidos" vazio é normal. Muitas vazias em uma posição tornam a nota dela pouco confiável: avise.
+- `estatisticas_vazias`: contam como a média da posição na nota. Muitas vazias em uma posição tornam a nota dela pouco confiável: avise.
 - `abas`: quantos jogadores entraram em Livres, Jovens e Negociações. `null` quer dizer que a aba não pôde ser lida, e o motivo está em `falhas`. As outras abas funcionam mesmo assim. `propostas: null` no FM 27 quer dizer que as propostas em andamento não foram lidas; no FM 26 é sempre assim.
 - `respostas_dos_jogadores`: o save guarda uma proposta de contrato para cada clube que foi aceito, e a central só conta como fechada a que o jogador aceitou. Muitas em `nao_lida` tornam a aba Negociações pouco confiável: no FM 27 elas ficam de fora, então pode faltar gente em "Chegando"; no FM 26 contam como fechadas, então pode sobrar. Avise a pessoa.
 - `virada_de_temporada`: cada país zera as estatísticas em um dia. Quando uma das ligas já está na temporada nova, os países em `fora` são os que ainda guardam os números da anterior, e a central não os usa até virarem. O começo e o fim vêm do calendário de jogos (`calendario`). Se ele falhar, a virada não é detectada e as notas podem misturar temporadas por algumas semanas: avise a pessoa.
@@ -126,6 +126,10 @@ A chave é o número que aparece depois de "liga" no diagnóstico. Preserve os o
 Na aba **Jovens** entram clubes do país do clube treinado e dos países das ligas escolhidas. Para outros, liste em `"paises_jovens"`, com os nomes como aparecem no diagnóstico: `["Brasil", "Argentina", "Uruguai"]`. A lista substitui a automática.
 
 Se `clube` vier vazio ou errado no diagnóstico, escreva o nome em `"clube"`.
+
+### Pesos das notas
+
+Cada estatística é comparada com a média da posição e entra na nota com os pontos de `pesos.json`, na pasta `sistema`. Se a pessoa quiser valorizar outra coisa (por exemplo, laterais que cruzam mais), mude os pontos ali e gere de novo. As estatísticas possíveis estão em `nucleo.py`. Rodar o passo 2 de novo restaura os pesos originais: guarde uma cópia antes.
 
 ### Moeda
 
@@ -158,52 +162,18 @@ Cria `Central FM\Central.html`. Abra e confira com a pessoa. Isto prova que a le
 
 **Entre temporadas** é normal a aba Destaques ficar vazia ou curta, porque o jogo zera as estatísticas. A central guarda os pesos e as médias da última temporada lida para continuar avaliando os livres. Por isso vale salvar o jogo e atualizar a central antes de a temporada acabar.
 
-## Passo 5: importar as views no jogo
+## Passo 5 (opcional): views de moneyball no jogo
 
-Os 14 arquivos já estão na pasta `views`, mas o jogo só mostra uma view depois de importada. **Você faz isso pela tela, com a autorização da pessoa.** Se não der, a pessoa faz à mão (no fim deste passo).
+A central não depende disto. Views são telas de estatísticas dentro do próprio jogo. Este pacote não traz nenhuma. Se a pessoa quiser, ela baixa as de Skidders1979 na página original: https://www.fmscout.com/a-fm26-moneyball-spreadsheet-and-views.html. Baixe por ela só se ela pedir, e só dessa página.
 
-### Autorização
+1. Copie os arquivos `.fmf` para a pasta `views` do Football Manager (o passo 2 já a criou, na mesma pasta que contém `games`).
+2. No jogo, abra a base de dados de jogadores, clique com o botão direito no **cabeçalho de uma coluna** e escolha **Importar Vista...** (Import View). Escolha o arquivo e carregue. As de recrutamento servem para a base de dados, e as de plantel (squad), para o elenco.
+3. Importe uma primeiro e confira se as colunas mudaram. Só depois importe as outras.
+4. Para conferir, rode `.venv\Scripts\python.exe -X utf8 views.py` na pasta `sistema`. Com `--traduzir`, ele passa os nomes para o português. Se as pastas do FM 27 forem outras, ele pode dizer 0 de 7 mesmo com as views no jogo: vale o que está na tela.
 
-1. Veja se você tem as ferramentas de controle de tela (computer use). Se não tiver, diga que dá para ligar em Configurações do app do Claude, na opção "Computer use" (fica em Capabilities, System ou General, conforme a versão), e que depende do plano. A pessoa decide se liga.
-2. Peça o sim da pessoa antes de tocar no jogo: "Posso controlar a tela para importar as 14 views no FM? Vou abrir a base de dados de jogadores e a equipa principal, importar as views e mais nada. Leva alguns minutos, e nesse tempo não dá para usar o mouse." Peça também para ela salvar o jogo e parar em uma tela comum, fora de partida.
-3. Peça acesso só ao Football Manager. No Mac, o jogo ignorava cliques em segundo plano e foi preciso o controle de tela cheia: no Windows pode ser igual.
+Não use "Renomear Vista Actual": no FM 26 isso fez uma view sumir.
 
-### Limites
-
-- Clique só em: navegação até as duas telas, cabeçalho da coluna, importação e menu de vistas. Não avance o tempo, não salve, não responda mensagens, não mexa em filtros, tática, jogadores ou preferências.
-- Se surgir uma janela inesperada, se o jogo estiver em outra tela ou se o mouse sair do lugar (a pessoa mexeu), pare, tire outra captura e só siga se estiver claro. Na dúvida, pergunte.
-- Não use "Renomear Vista Actual": no FM 26 isso fez uma view sumir.
-- Se a pessoa pedir para parar ou recusar o acesso, pare e ofereça o caminho manual.
-
-### Uma view de teste
-
-Os nomes abaixo são do FM 26 em português de Portugal. No FM 27 podem mudar, então guie-se pela captura de tela, não por posições decoradas.
-
-1. Abra **Recrutamento > Base de dados de Jogadores**.
-2. Clique com o botão direito no **cabeçalho de uma coluna** (por exemplo, Idade) e escolha **Importar Vista...** (em inglês, Import View). Essa opção não fica no menu de vistas.
-3. O jogo lista os arquivos da pasta. Selecione `Moneyball Recrutamento - Centroavante`, confira a seleção na captura e clique no botão de carregar. Se a lista estiver vazia, confira se os arquivos estão na pasta `views` da versão certa do FM.
-4. Confira de dois jeitos: as colunas da tela mudaram e a view aparece no menu de vistas, em **Vistas personalizadas**. Depois rode `.venv\Scripts\python.exe -X utf8 views.py` na pasta `sistema`, que mostra o que o jogo gravou.
-
-Só continue se a view apareceu na tela. Se não apareceu, vá para os planos B e C.
-
-### As outras 13
-
-1. Importe as outras 6 de **Recrutamento** na mesma tela, uma por vez. As colunas mudam a cada importação, então o cabeçalho muda de lugar: tire uma captura antes de clicar.
-2. Abra **Plantel > Equipa Principal** e importe as 7 de **Plantel**. As de Recrutamento só servem para a base de dados, e as de Plantel, para o elenco.
-3. Rode `views.py`: o esperado é 7 de 7 em cada tipo. Importe só as que faltarem, para não criar cópias.
-4. O jogo mostra o nome original em inglês. Para traduzir, rode `views.py --traduzir`, saia da tela e volte. Confira no menu. Se as pastas do FM 27 forem outras, `views.py` vai dizer 0 de 7 mesmo com as views no jogo: vale o que está na tela, e os nomes ficam em inglês.
-5. Volte cada tela à vista que a pessoa usava, devolva o controle da tela e conte quantas entraram.
-
-### Se a view de teste não importar
-
-- **Plano B:** peça para a pessoa salvar e fechar o jogo, e rode o passo 2 de novo com `--views-json`. Ele copia as views já convertidas para as pastas que o jogo usa, sem sobrescrever nada. Ao reabrir, procure em Vistas personalizadas. Se der problema, feche o jogo e apague dessas pastas só os arquivos que começam com "Moneyball".
-- **Plano C:** a pessoa monta a view à mão com as colunas de `references/colunas.md`.
-
-### Caminho manual
-
-Sem controle de tela, passe à pessoa: na base de dados de jogadores (ou no elenco, para as de Plantel), botão direito no cabeçalho de uma coluna, **Importar Vista...**, escolher o arquivo e carregar. Uma de teste primeiro, depois as outras. Confira com `views.py`.
-
-A central não depende das views. Se nenhuma funcionar, diga isso e siga para o passo 6.
+A própria pessoa pode importar. Se ela quiser que você faça pela tela, peça autorização antes, peça que salve o jogo e pare fora de partida, e limite o acesso ao Football Manager. Clique só em navegação, cabeçalho de coluna, importação e menu de vistas. Não avance o tempo, não salve e não responda mensagens. Se algo inesperado aparecer ou se ela mexer no mouse, pare e pergunte.
 
 ## Passo 6: instalar o app que atualiza sozinho
 
@@ -219,4 +189,4 @@ Faz parte da instalação: é o que faz a central mudar a cada save. Faça depoi
 
 ## No fim
 
-Conte à pessoa, em poucas linhas: o que funcionou, o que não funcionou, quantas views entraram, se o app atualiza sozinho ou se ficou o atalho, e onde está a pasta. Diga também que, para as próximas conversas, ela pode abrir o projeto Football Manager e perguntar, por exemplo, "quais laterais livres valem a pena?". Créditos em `CREDITOS.md`.
+Conte à pessoa, em poucas linhas: o que funcionou, o que não funcionou, se o app atualiza sozinho ou se ficou o atalho, e onde está a pasta. Diga também que, para as próximas conversas, ela pode abrir o projeto Football Manager e perguntar, por exemplo, "quais laterais livres valem a pena?". Créditos em `CREDITOS.md`.

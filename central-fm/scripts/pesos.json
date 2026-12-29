@@ -1,0 +1,9 @@
+{
+ "GK": {"gols_evitados": 30, "defesa_acima": 25, "defesas_pct": 20, "sem_sofrer": 10, "gols_sofridos": -10, "erros": -5},
+ "CB": {"cabeceios_pct": 16, "interceptacoes": 14, "desarmes_pct": 14, "bloqueios": 10, "cabeceios": 8, "recuperadas": 8, "passes_pct": 8, "progressivos": 8, "cortes": 6, "erros": -5, "faltas": -3},
+ "FB": {"progressivos": 12, "interceptacoes": 12, "desarmes_pct": 12, "xa": 12, "desarmes": 10, "arrancadas": 10, "cruzamentos": 8, "dribles": 8, "recuperadas": 6, "passes_pct": 6, "perdidas": -4},
+ "CDM": {"interceptacoes": 16, "progressivos": 16, "recuperadas": 14, "desarmes_pct": 12, "passes_pct": 12, "desarmes": 10, "pressoes": 8, "cabeceios_pct": 6, "perdidas": -6},
+ "CM": {"progressivos": 16, "xa": 16, "decisivos": 14, "chances": 10, "dribles": 8, "recuperadas": 8, "passes_pct": 8, "xg": 8, "pressoes": 6, "perdidas": -6},
+ "IF": {"xa": 18, "xg": 16, "dribles": 14, "decisivos": 12, "gols": 12, "chances": 8, "arrancadas": 8, "cruzamentos": 6, "alvo_pct": 6},
+ "ST": {"xg": 28, "gols": 22, "gols_acima": 10, "alvo_pct": 10, "chutes": 8, "xa": 8, "pressoes": 6, "cabeceios_pct": 4, "dribles": 4}
+}

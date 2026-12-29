@@ -203,7 +203,7 @@ def preparar_linhas(L):
     for uid, r in melhor.items():
         p, c = L["jog"][uid], L["clubes"].get(r.club_uid); g = genero(c)
         pos = set(p.natural_positions or ()) or set(p.accomplished_positions or ())
-        out[uid] = dict(uid=uid, r=r, vale=bool(r.possession_won and (r.distance_km or not tem_dist) and (g is None or g == g0)), funcoes=[g for g in N.G if pos & N.G[g][3]])
+        out[uid] = dict(uid=uid, r=r, vale=bool(r.possession_won and (r.distance_km or not tem_dist) and (g is None or g == g0)), funcoes=[g for g in N.P if pos & N.LUGARES[g]])
     return out
 
 def capacidade(p): return p.ability.current if p.ability is not None else None
@@ -314,7 +314,7 @@ def nome_clube(L, e): c = L["clubes"].get(e.club_uid); return (c and (c.short_na
 def fama(p): return p.reputation.current if p.reputation is not None else 0
 def lugares(p): return list((p.natural_positions or ()) + (p.accomplished_positions or ()))
 def funcoes_de(p):
-    pos = set(p.natural_positions or ()) or set(p.accomplished_positions or ()); return [g for g in N.G if pos & N.G[g][3]]
+    pos = set(p.natural_positions or ()) or set(p.accomplished_positions or ()); return [g for g in N.P if pos & N.LUGARES[g]]
 
 def negocios_do_jogo(L):
     """Quem vem, quem sai e quem chegou há pouco no clube treinado."""
@@ -429,7 +429,7 @@ def montar_jovens(L, cfg, paises_ok, tem_dist, minimo, base_cap, peso_time, refe
         soma[u] = somar(l); m = sum(r.minutes for r in l)
         peso[u] = sum((peso_time(r) if r.kind == K.OVERALL else nivel.get(r.team_id, 0) / base_cap if base_cap else 1) * r.minutes for r in l) / m
     bons = [u for u in soma if soma[u].minutes >= minimo]
-    for g in N.G:
+    for g in N.P:
         b = [N.metricas(g, soma[u]) for u in bons if g in funcoes[u]]
         if len(b) > 5: ref[g] = referencia(g, b)
     medio = statistics.mean(peso[u] for u in bons) if bons else 1; lista = []
@@ -447,7 +447,7 @@ def montar_jovens(L, cfg, paises_ok, tem_dist, minimo, base_cap, peso_time, refe
         if t and t.minutes >= minimo: x["f"] = avaliar(t, funcoes[u], min(1.5, max(.5, peso[u] / medio)) if medio else 1, None, ref, True); x["peso"] = round(peso[u] / medio, 2) if medio else 1
         lista.append(x)
     fica = {x["u"] for x in lista if x["u"] in obs}; n = cfg["por_brecha"]
-    for g in N.G:       # os melhores de cada posição em cada brecha; sem nota, os mais conhecidos
+    for g in N.P:       # os melhores de cada posição em cada brecha; sem nota, os mais conhecidos
         for tipo in ("amador", "base", "fim", "fim0", "multa"):
             l = [x for x in lista if any(b[0] == tipo or (tipo == "fim0" and b[0] == "fim" and not b[2]) for b in x["b"])]
             fica |= {x["u"] for x in sorted((x for x in l if g in x["f"]), key=lambda x: -x["f"][g][0])[:n]}
@@ -500,9 +500,9 @@ def montar(L, save, manuais, cfg, memo={}):
     vindo = {x["u"] for x in neg["chegando"]} if neg else set(); jog |= {p.uid: p for p in L["todos"] if p.uid in vindo}
     obs = set(jogo or {}) | manuais | vindo; ref = {}
     def referencia(g, am):
-        sc = sorted(N.nota(g, v) for v in am)
-        return dict(sc=sc, med=statistics.mean(sc), dp=statistics.pstdev(sc) or 1, col=[sorted(x for x in c if x is not None) for c in zip(*am)])
-    for g in N.G:
+        esc = N.escala(am); sc = sorted(N.nota(g, v, esc) for v in am)
+        return dict(esc=esc, sc=sc, med=statistics.mean(sc), dp=statistics.pstdev(sc) or 1, col=[sorted(x for x in c if x is not None) for c in zip(*am)])
+    for g in N.P:
         am = [N.metricas(g, j["r"]) for j in na_liga if g in j["funcoes"] and j["r"].minutes >= minimo]
         if len(am) > 5: ref[g] = referencia(g, am)
     # livres trazem uma temporada inteira: enquanto a atual está no começo, comparam com a passada
@@ -513,10 +513,10 @@ def montar(L, save, manuais, cfg, memo={}):
         f = {}
         for g in funcoes:
             if g not in ref: continue
-            v, R = N.metricas(g, r), ref[g]; s = N.nota(g, v); mostra = N.metricas(g, exibir) if exibir else v
+            v, R = N.metricas(g, r), ref[g]; s = N.nota(g, v, R["esc"]); mostra = N.metricas(g, exibir) if exibir else v
             solta = 50 + 15 * (s - R["med"]) / R["dp"]; bruta = max(0, min(100, solta))
             nota = 100 / (1 + math.exp((55 - solta * w) / 16)) if curva else min(100, bruta * w)     # curva: evita vários jovens empatados em 100
-            pc = [None if a is None or not c else (100 - pos(c, a) if m[0].startswith(N.MENOR_MELHOR) else pos(c, a)) for a, m, c in zip(v, N.G[g][4], R["col"])]
+            pc = [None if a is None or not c else (100 - pos(c, a) if m[1] < 0 else pos(c, a)) for a, m, c in zip(v, N.P[g], R["col"])]
             f[g] = [round(nota, 1), round(bruta, 1), pos(R["sc"], s), [None if a is None else round(a, 3) for a in mostra], pc]
         return f
     def acertado(p):      # já assinou com outro clube: [clubes, data]
@@ -541,9 +541,9 @@ def montar(L, save, manuais, cfg, memo={}):
     min_jovem = max(piso, round(cfg["parte_jovem"] * minimo / 50) * 50)
     jv = bloco("jovens", lambda: montar_jovens(L, cfg, paises_ok, tem_dist, min_jovem, base_cap, peso_time, referencia, avaliar, acertado, vindo, obs, multa_baixa), falhas)
     jovens, fornadas = jv or (None, []); porj = {x["u"]: x for x in jovens or []}; jogadores = [porj[x["u"]] if not x["f"] and x["u"] in porj else x for x in jogadores]
-    met = {g: [[N.NOMES.get(N.norm(m[0]), m[0]), 1 if m[0].endswith("%") or m[0] in ("Tck R", "Cr C/A") else 0] for m in N.G[g][4]] for g in N.G}
+    met = {g: [[N.E[k][0], N.E[k][2]] for k, _ in N.P[g]] for g in N.P}
     st = save.stat()
-    nova = None if cedo or tipico < 1000 or not ref or velhos else dict(ligas={str(d): {k: x[k] for k in ("nome", "nivel", "times", "clubes", "pais")} for d, x in usadas.items()}, ref=ref, meio=meio, mundo=mundo, times=pesos_times)
+    nova = None if cedo or tipico < 1000 or not ref or velhos else dict(ligas={str(d): {k: x[k] for k in ("nome", "nivel", "times", "clubes", "pais")} for d, x in usadas.items()}, ref=ref, pesos=N.P, meio=meio, mundo=mundo, times=pesos_times)
     return dict(versao=4, save=save.name, mtime=st.st_mtime, data=L["data"].isoformat(), clube=(c.short_name or c.name) if c else "Sem clube", minimo=minimo, tipico=round(tipico),
                 base=base, pesos=pesos, metricas=met, jogo=jogo, jogadores=jogadores,
                 livres=livres, minLivre=cfg["minutos_livre"], negocios=neg, jovens=jovens, minJovem=min_jovem, idadeJovem=cfg["idade_jovem"], fornadas=fornadas, paisesJovens=paises_ok, meuPais=meu_pais,
@@ -557,6 +557,7 @@ def gerar(save, cfg):
     chave = f"id {L['carreira']}" if L["carreira"] else re.sub(r"\s*\(v\d+\)$", "", save.stem)     # mesma carreira, mesmo gráfico
     memorias = carregar(MEMO, {}); memo = memorias.get(chave, {})
     if memo.get("data", "") > L["data"].isoformat(): memo = {}       # save mais antigo que a memória
+    if memo and memo.get("pesos") != json.loads(json.dumps(N.P)): memo = {}      # pesos mudaram: as médias guardadas não servem
     d, nova = montar(L, save, manuais, cfg, memo)
     if nova: gravar(MEMO, {chave: nova | {"data": d["data"]}})      # só a carreira atual
     todos = carregar(HIST, {}); h = todos.setdefault(chave, {})
@@ -616,7 +617,7 @@ def diagnostico(save, cfg):
     ps = [L["jog"][j["uid"]] for j in bons]
     rel |= {"fmsave": fmsave.__version__, "save": save.name, "data_no_jogo": L["data"].isoformat(), "clube": c.name if c else None, "jogadores_com_detalhe": len(bons),
             "preenchido_%": {"nome": cob(lambda p: p.name, ps), "idade": cob(lambda p: p.age, ps), "valor": cob(lambda p: p.transfer_value, ps), "capacidade": cob(capacidade, ps), "posicoes": cob(lambda p: p.natural_positions or None, ps)},
-            "estatisticas_vazias": sorted({N.NOMES.get(N.norm(m[0]), m[0]) + f" ({g})" for g in N.G for k, m in enumerate(N.G[g][4]) if not any(m[1](j["r"]) is not None for j in bons if g in j["funcoes"])}),
+            "estatisticas_vazias": sorted({N.E[k][0] + f" ({g})" for g in N.P for k, _ in N.P[g] if not any(N.E[k][1](j["r"]) is not None for j in bons if g in j["funcoes"])}),
             "avisos": sorted({str(a.message)[:200] for a in av})[:15],
             "ligas": {str(d): {k: x[k] for k in ("nome", "usar", "pais", "jogos", "meu")} | {"nivel": x["nivel"] and round(x["nivel"], 1), "clubes": x["clubes"]} for d, x in sorted(ligas.items(), key=lambda i: -(i[1]["nivel"] or 0))}}
     abas = {}

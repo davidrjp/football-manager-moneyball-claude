@@ -1,6 +1,6 @@
-"""Prepara a central no computador: pasta, Python isolado, fmsave, views e atalho. Só usa a biblioteca padrão.
-Uso: preparar.py [--destino PASTA] [--fm PASTA_DO_FM] [--sem-views] [--views-json]
-Pode rodar de novo, inclusive para atualizar uma instalação antiga: troca os programas e o fmsave, não apaga dados, não sobrescreve views e mantém o config.json."""
+"""Prepara a central no computador: pasta, Python isolado, fmsave e atalho. Só usa a biblioteca padrão.
+Uso: preparar.py [--destino PASTA] [--fm PASTA_DO_FM]
+Pode rodar de novo, inclusive para atualizar uma instalação antiga: troca os programas e o fmsave, não apaga dados e mantém o config.json."""
 import argparse, json, os, shutil, subprocess, sys
 from pathlib import Path
 
@@ -33,7 +33,7 @@ def rodar(*a): subprocess.run([str(x) for x in a], check=True)
 def main():
     for f in (sys.stdout, sys.stderr): f.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(); ap.add_argument("--destino", type=Path, default=Path.home() / "Central FM"); ap.add_argument("--fm", type=Path)
-    ap.add_argument("--sem-views", action="store_true"); ap.add_argument("--views-json", action="store_true"); a = ap.parse_args()
+    a = ap.parse_args()
     if sys.version_info < (3, 12): sys.exit(f"Python {sys.version.split()[0]} é antigo: instale o 3.12 ou mais novo")
     fm = a.fm or achar_fm()
     if not fm or not fm.is_dir(): sys.exit("Não achei a pasta do Football Manager. Procurei em:\n  " + "\n  ".join(map(str, documentos())) + "\nPasse --fm com a pasta que contém 'games'.")
@@ -57,18 +57,7 @@ def main():
     saves = [f for f in (fm / "games").glob("*.fm") if "overwrite backup" not in f.name]
     print("Saves encontrados:", len(saves))
 
-    def copiar(origem, destino):
-        novos = 0
-        for f in sorted(origem):
-            if not (destino / f.name).exists(): shutil.copyfile(f, destino / f.name); novos += 1
-        print(f"Views: {novos} copiadas para {destino}")
-    if not a.sem_views:
-        (fm / "views").mkdir(exist_ok=True); copiar((RAIZ / "assets/views").glob("*.fmf"), fm / "views")
-    if a.views_json:      # plano B, com o jogo fechado; só se o jogo já criou a pasta
-        for tipo, pasta in (("Recrutamento", "PlayerSearchResultsViewCollection"), ("Plantel", "FirstTeamSquadAndYouthTeamSquadCollection")):
-            if (fm / pasta).is_dir(): copiar((RAIZ / "assets/views-json" / tipo).glob("*.json"), fm / pasta)
-            else: print(f"O jogo não tem a pasta {pasta}: plano B não se aplica a {tipo}")
-
+    (fm / "views").mkdir(exist_ok=True)      # onde a pessoa põe as views que baixar, se quiser
     guia = a.destino / "CLAUDE.md"      # orienta as próximas conversas do projeto nesta pasta
     if not guia.exists(): shutil.copyfile(RAIZ / "assets/CLAUDE.md", guia)
     if WIN:
