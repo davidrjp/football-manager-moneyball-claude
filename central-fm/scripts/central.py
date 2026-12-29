@@ -224,7 +224,7 @@ def virada(L, alvo, outros):
         if c is not None: donos[L["paises"].get(c.nation_id)].add(r.team_id)
     comeco, fim, zerados, cruza = {}, {}, set(), False
     for pais in set(alvo) | set(outros):
-        T, times = temporadas.get(pais, {}), alvo.get(pais) or donos.get(pais); anos = sorted(a for a, x in T.items() if x[3])
+        T, times = temporadas.get(pais, {}), alvo.get(pais) or donos.get(pais); anos = sorted(a for a, x in T.items() if x[3] and x[2] + x[3] >= 20)      # calendário com meia dúzia de jogos não diz quando a temporada começa nem acaba
         if not anos or not times: continue
         ini, ult, faltam, _ = T[anos[-1]]; prox = min((a for a in T if a > anos[-1]), default=None)
         jogou = statistics.median(sum(d >= ini for d in feitos[k]) for k in times); tem = statistics.median(minutos.get(k, 0) for k in times)
