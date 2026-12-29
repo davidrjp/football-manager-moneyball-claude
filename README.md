@@ -34,6 +34,10 @@ Precisa do app do Claude, do Python 3.12 ou mais novo e de internet na instalaç
 
 Cada estatística por 90 minutos é comparada com a média dos jogadores da mesma posição e entra na nota com um peso. A média da posição vale 50, e o resultado é ajustado pelo nível da liga. Os pesos ficam em [`pesos.json`](central-fm/scripts/pesos.json), e você pode mudar para o seu estilo de jogo.
 
+## Estilo do jogador
+
+Além da nota, a central mostra o que cada jogador mais faz em campo, como "Zagueiro construtor" ou "Atacante móvel". Ela compara os números dele por 90 minutos com os da posição. O estilo não diz se o jogador é bom e não é a função escolhida no jogo. Precisa de 450 minutos. Dá para filtrar por estilo em Destaques, Livres e Jovens. As regras ficam em [`estilos.py`](central-fm/scripts/estilos.py).
+
 ## Segurança e privacidade
 
 - O programa **não abre portas** nem cria acesso remoto ao seu computador.

@@ -8,6 +8,7 @@ import bisect, contextlib, dataclasses, datetime, json, math, os, re, shutil, st
 from collections import Counter, defaultdict
 from pathlib import Path
 import fmsave
+import estilos as E
 import nucleo as N
 from paises import NATIONS, LEAGUES
 
@@ -15,6 +16,7 @@ AQUI = Path(__file__).resolve().parent
 CONFIG, PASTA = AQUI / "config.json", AQUI / "central"
 MEMO = PASTA / "temporada_passada.json"
 DADOS, HIST, OBS = PASTA / "dados.json", PASTA / "historico.json", PASTA / "observados.json"
+QUEM = PASTA / "identidades.json"   # nascimento de cada número de jogador: o jogo reaproveita o número de quem se aposenta
 TELA, LOCAL = AQUI / "central.html", AQUI.parent / "Central.html"
 PADRAO = {"jogos": "", "clube": "", "liga_base": "", "max_ligas": 15, "ligas": {},
           "parte_dos_minutos": 0.37, "piso_minutos": 90, "saves_no_grafico": 12,
@@ -316,6 +318,13 @@ def lugares(p): return list((p.natural_positions or ()) + (p.accomplished_positi
 def funcoes_de(p):
     pos = set(p.natural_positions or ()) or set(p.accomplished_positions or ()); return [g for g in N.P if pos & N.LUGARES[g]]
 
+def nomes(p):
+    """Nome completo, quando difere do nome curto, e nascimento: distinguem jogadores de mesmo nome."""
+    x = {}
+    if p.full_name and p.full_name != p.name: x["nc"] = p.full_name
+    if p.birth_date: x["nas"] = p.birth_date.isoformat()
+    return x
+
 def negocios_do_jogo(L):
     """Quem vem, quem sai e quem chegou há pouco no clube treinado."""
     if L["meu"] not in L["clubes"]: raise ValueError("nenhum clube treinado neste save")
@@ -326,7 +335,7 @@ def negocios_do_jogo(L):
         ac = acordos(p, data, L["fm27"])
         if not ac and not nosso and not abertas: continue
         fim = ct.end if ct else None
-        base = dict(u=p.uid, n=p.name or f"Jogador {p.uid}", i=p.age or 0, pos=lugares(p), clube=p.club_short_name or "Sem clube", v=p.transfer_value)
+        base = dict(**nomes(p), u=p.uid, n=p.name or f"Jogador {p.uid}", i=p.age or 0, pos=lugares(p), clube=p.club_short_name or "Sem clube", v=p.transfer_value)
         vem = [e for e in ac if e.club_uid == meu]; vai = [e for e in ac if e.club_uid != meu]
         if vem and not nosso:
             e = vem[-1]; tipo = "livre" if p.club_uid is None else "fim" if fim and fim < e.start else "compra"
@@ -370,7 +379,7 @@ def peso_de_qualquer_liga(L, tabela, pesos, liga, base, memo={}, cedo=False):
     times = {str(k): peso(r) for k, r in {r.team_id: r for r in L["stats"]}.items()}
     return peso, ligas, times | passado if cedo else passado | times
 
-def montar_livres(L, cfg, tem_dist, avaliar, peso_time, tipico_ref, cruza=False):
+def montar_livres(L, cfg, tem_dist, avaliar, peso_time, tipico_ref, refs_estilo, cruza=False):
     """Sem time e sem contrato com clube. O sexo vem dos clubes por onde passou; sem nenhum clube conhecido, fica de fora."""
     if L["historico"] is None: raise ValueError("o save não entregou as temporadas passadas")
     hist, sexo, com, sem = defaultdict(list), defaultdict(set), [], defaultdict(list); g0 = genero(L["clubes"].get(L["meu"])) or 0
@@ -386,10 +395,11 @@ def montar_livres(L, cfg, tem_dist, avaliar, peso_time, tipico_ref, cruza=False)
             l = [r for r in h if r.season_year == ano]
             if sum(r.minutes for r in l) >= cfg["minutos_livre"]: temporada = l; break
         u = max(temporada, key=lambda r: r.minutes) if temporada else max(h, key=lambda r: (r.season_year, r.minutes), default=None)
-        x = dict(u=uid, n=p.name or f"Jogador {uid}", i=p.age or 0, nac=L["paises"].get(p.nation_id), pos=lugares(p), clube="Sem clube", v=None, fim=None, liga=None, livre=1,
+        x = dict(**nomes(p), u=uid, n=p.name or f"Jogador {uid}", i=p.age or 0, nac=L["paises"].get(p.nation_id), pos=lugares(p), clube="Sem clube", v=None, fim=None, liga=None, livre=1,
                  ult=(u.club_short_name or u.club_name) if u else None, ano=u.season_year if u else None, min=0, gol=0, ast=0, nm=None, f={}, g=funcoes, rep=fama(p))
         if u:
             t = somar(temporada or [r for r in h if r.season_year == u.season_year]); x.update(min=t.minutes, gol=t.goals or 0, ast=t.assists or 0, nm=round(t.average_rating, 2) if t.average_rating else None)
+            if es := E.estilos_de(t, funcoes, refs_estilo, tem_dist): x["es"] = es
             if temporada and t.possession_won and (t.distance_km or not tem_dist):
                 x["peso"] = peso_time(u); x["f"] = avaliar(somar(temporada, min(1, tipico_ref / t.minutes)), funcoes, x["peso"], t)
         if x["f"]: com.append(x)
@@ -413,7 +423,7 @@ def brechas(L, cfg, p, multa_baixa):
     if multa and multa <= multa_baixa: b.append(["multa", multa, None])
     return b
 
-def montar_jovens(L, cfg, paises_ok, tem_dist, minimo, base_cap, peso_time, referencia, avaliar, acertado, vindo, obs, multa_baixa):
+def montar_jovens(L, cfg, paises_ok, tem_dist, minimo, base_cap, peso_time, referencia, avaliar, acertado, vindo, obs, multa_baixa, estilo_antes, cedo):
     """Jovens com um jeito barato de contratar. A nota usa jogos do principal, da base e não oficiais, e compara só jovens entre si."""
     K, data, paises, clubes, meu = fmsave.SeasonStatsKind, L["data"], L["paises"], L["clubes"], L["meu"]; g0 = genero(clubes.get(meu)) or 0
     J = {p.uid: p for p in L["todos"] if p.age and p.age <= cfg["idade_jovem"] and genero(clubes.get(p.club_uid)) == g0 and paises.get(p.club_nation_id) in paises_ok}
@@ -432,18 +442,20 @@ def montar_jovens(L, cfg, paises_ok, tem_dist, minimo, base_cap, peso_time, refe
     for g in N.P:
         b = [N.metricas(g, soma[u]) for u in bons if g in funcoes[u]]
         if len(b) > 5: ref[g] = referencia(g, b)
+    refs_estilo = E.referencias({g: [soma[u] for u in soma if soma[u].minutes >= max(minimo, E.MINUTOS_ESTILO) and g in funcoes[u]] for g in N.P}, estilo_antes, cedo)
     medio = statistics.mean(peso[u] for u in bons) if bons else 1; lista = []
     for u, p in J.items():
         if (meu is not None and meu in (p.club_uid, p.loan_parent_club_uid)) or p.on_loan: continue
         ct = p.contract; bre = brechas(L, cfg, p, multa_baixa); ac = acertado(p)
         if u not in obs and (not bre or acordos(p, data, L["fm27"]) or u in vindo): continue      # quem já renovou deixou de ser barato
         t = soma.get(u); entrou = ct.chain[0].start if ct and ct.chain else None
-        x = dict(u=u, n=p.name or f"Jogador {u}", i=p.age, nac=paises.get(p.nation_id), pos=lugares(p), clube=p.club_short_name or "?", pais=paises.get(p.club_nation_id), v=p.transfer_value,
+        x = dict(**nomes(p), u=u, n=p.name or f"Jogador {u}", i=p.age, nac=paises.get(p.nation_id), pos=lugares(p), clube=p.club_short_name or "?", pais=paises.get(p.club_nation_id), v=p.transfer_value,
                  fim=ct.end.isoformat() if ct and ct.end else None, liga=None, jovem=1, min=t.minutes if t else 0, ofi=sum(r.minutes for r in jogos.get(u, ()) if r.kind == K.OVERALL), gol=(t.goals or 0) if t else 0, ast=(t.assists or 0) if t else 0,
                  nm=round(t.average_rating, 2) if t and t.average_rating else None, f={}, g=funcoes[u], rep=fama(p), b=bre, sal=ct.wage if ct else None, ent=entrou.isoformat() if entrou else None)
         if p.birth_date and p.age < 18: x["d18"] = f"{p.birth_date.year + 18}-{p.birth_date:%m-%d}"
         if ac and u not in vindo: x["ac"] = ac
         if u in vindo: x["meu"] = 1
+        if es := E.estilos_de(t, funcoes[u], refs_estilo, tem_dist): x["es"] = es
         if t and t.minutes >= minimo: x["f"] = avaliar(t, funcoes[u], min(1.5, max(.5, peso[u] / medio)) if medio else 1, None, ref, True); x["peso"] = round(peso[u] / medio, 2) if medio else 1
         lista.append(x)
     fica = {x["u"] for x in lista if x["u"] in obs}; n = cfg["por_brecha"]
@@ -467,7 +479,7 @@ def montar_jovens(L, cfg, paises_ok, tem_dist, minimo, base_cap, peso_time, refe
         if (l[len(l) - 1 - k][0] - l[k][0]).days > 60: continue      # espalhado demais para ser uma fornada
         fornadas.append(dict(pais=pais, ini=l[k][0].isoformat(), fim=l[len(l) - 1 - k][0].isoformat(), clubes=len(l), n=sum(x[1] for x in l),
                              top=[[c.short_name or c.name, q.isoformat(), k] for q, k, c in sorted(l, key=lambda x: -(x[2].reputation or 0))[:8]]))
-    return [x for x in lista if x["u"] in fica], fornadas
+    return [x for x in lista if x["u"] in fica], fornadas, refs_estilo
 
 def multa_limite(cfg):
     """Em libras. Sem escolha da pessoa: perto de 270 mil libras, arredondado na moeda dela."""
@@ -508,6 +520,7 @@ def montar(L, save, manuais, cfg, memo={}):
     # livres trazem uma temporada inteira: enquanto a atual está no começo, comparam com a passada
     cedo = tipico < 1000 and bool(memo.get("ref")); ref_livres = memo["ref"] if cedo else ref
     meio = memo["meio"] if cedo else statistics.median([j["r"].minutes for j in na_liga if j["r"].minutes >= minimo] or [minimo])
+    refs_estilo = E.referencias({g: [j["r"] for j in na_liga if g in j["funcoes"] and j["r"].minutes >= max(minimo, E.MINUTOS_ESTILO)] for g in N.P}, memo.get("estilo"), cedo)
     def pos(o, x): return round(100 * (bisect.bisect_left(o, x) + bisect.bisect_right(o, x)) / 2 / len(o)) if o else None
     def avaliar(r, funcoes, w, exibir=None, ref=ref, curva=False):
         f = {}
@@ -525,29 +538,43 @@ def montar(L, save, manuais, cfg, memo={}):
     jogadores = []
     for uid in {j["uid"] for j in na_liga if j["r"].minutes >= piso} | (obs & jog.keys()):
         j, p = lin.get(uid), jog[uid]; r = j["r"] if j else None; ct = p.contract
-        x = dict(u=uid, n=p.name or f"Jogador {uid}", i=p.age or 0, nac=L["paises"].get(p.nation_id, "?"), pos=list((p.natural_positions or ()) + (p.accomplished_positions or ())), clube=p.club_short_name or "Sem clube",
+        x = dict(**nomes(p), u=uid, n=p.name or f"Jogador {uid}", i=p.age or 0, nac=L["paises"].get(p.nation_id, "?"), pos=list((p.natural_positions or ()) + (p.accomplished_positions or ())), clube=p.club_short_name or "Sem clube",
                  v=p.transfer_value, fim=ct.end.isoformat() if ct and ct.end else None, liga=liga.get(r.team_id, "Outra liga") if r else "Outra liga", min=r.minutes if r else 0,
                  gol=(r.goals or 0) if r else 0, ast=(r.assists or 0) if r else 0, nm=round(r.average_rating, 2) if r and r.average_rating else None, f={})
         if meu is not None and meu in (p.club_uid, p.loan_parent_club_uid) or uid in vindo: x["meu"] = 1
         if (a := acertado(p)) and uid not in vindo: x["ac"] = a
-        if j and j["vale"]: x["f"] = avaliar(r, j["funcoes"], pesos.get(x["liga"], min(pesos.values())))
+        if j and j["vale"]:
+            x["f"] = avaliar(r, j["funcoes"], pesos.get(x["liga"], min(pesos.values())))
+            if es := E.estilos_de(r, j["funcoes"], refs_estilo, tem_dist): x["es"] = es
         jogadores.append(x)
     base_cap = niveis.get(base); tabela = ligas_nacionais(L); peso_time, mundo, pesos_times = peso_de_qualquer_liga(L, tabela, pesos, liga, base_cap, memo, cedo)
-    livres = bloco("livres", lambda: montar_livres(L, cfg, tem_dist, lambda r, f, w, x: avaliar(r, f, w, x, ref_livres), peso_time, meio, cruza), falhas)
+    livres = bloco("livres", lambda: montar_livres(L, cfg, tem_dist, lambda r, f, w, x: avaliar(r, f, w, x, ref_livres), peso_time, meio, refs_estilo, cruza), falhas)
     porl = {x["u"]: x for x in livres or []}; jogadores = [porl.get(x["u"], x) if x["clube"] == "Sem clube" else x for x in jogadores]
     for x in livres or []:
         if x["u"] in vindo: x["meu"] = 1
     multa_baixa = multa_limite(cfg)
     min_jovem = max(piso, round(cfg["parte_jovem"] * minimo / 50) * 50)
-    jv = bloco("jovens", lambda: montar_jovens(L, cfg, paises_ok, tem_dist, min_jovem, base_cap, peso_time, referencia, avaliar, acertado, vindo, obs, multa_baixa), falhas)
-    jovens, fornadas = jv or (None, []); porj = {x["u"]: x for x in jovens or []}; jogadores = [porj[x["u"]] if not x["f"] and x["u"] in porj else x for x in jogadores]
+    jv = bloco("jovens", lambda: montar_jovens(L, cfg, paises_ok, tem_dist, min_jovem, base_cap, peso_time, referencia, avaliar, acertado, vindo, obs, multa_baixa, memo.get("estilo_jovem"), cedo), falhas)
+    jovens, fornadas, estilo_jovem = jv or (None, [], memo.get("estilo_jovem")); porj = {x["u"]: x for x in jovens or []}; jogadores = [porj[x["u"]] if not x["f"] and x["u"] in porj else x for x in jogadores]
     met = {g: [[N.E[k][0], N.E[k][2]] for k, _ in N.P[g]] for g in N.P}
     st = save.stat()
-    nova = None if cedo or tipico < 1000 or not ref or velhos else dict(ligas={str(d): {k: x[k] for k in ("nome", "nivel", "times", "clubes", "pais")} for d, x in usadas.items()}, ref=ref, pesos=N.P, meio=meio, mundo=mundo, times=pesos_times)
-    return dict(versao=4, save=save.name, mtime=st.st_mtime, data=L["data"].isoformat(), clube=(c.short_name or c.name) if c else "Sem clube", minimo=minimo, tipico=round(tipico),
+    nova = None if cedo or tipico < 1000 or not ref or velhos else dict(ligas={str(d): {k: x[k] for k in ("nome", "nivel", "times", "clubes", "pais")} for d, x in usadas.items()}, ref=ref, pesos=N.P, meio=meio, mundo=mundo, times=pesos_times, estilo=refs_estilo, estilo_jovem=estilo_jovem)
+    return dict(versao=5, estilos=E.explicacoes(), minEstilo=E.MINUTOS_ESTILO, save=save.name, mtime=st.st_mtime, data=L["data"].isoformat(), clube=(c.short_name or c.name) if c else "Sem clube", minimo=minimo, tipico=round(tipico),
                 base=base, pesos=pesos, metricas=met, jogo=jogo, jogadores=jogadores,
                 livres=livres, minLivre=cfg["minutos_livre"], negocios=neg, jovens=jovens, minJovem=min_jovem, idadeJovem=cfg["idade_jovem"], fornadas=fornadas, paisesJovens=paises_ok, meuPais=meu_pais,
                 moeda=cfg["moeda"], multaBaixa=multa_baixa, fm27=L["fm27"], falhas=falhas, atrasados=sorted(velhos), zerados=sorted(zerados)), nova
+
+def conferir_identidades(d, carreira):
+    """{número: data} dos números que passaram para outra pessoa. O gráfico de antes dessa data era do jogador antigo, e a estrela dele também sai."""
+    todos = carregar(QUEM, {}); q = todos.setdefault(carreira, {}); novos = set()
+    for x in d["jogadores"] + (d["livres"] or []) + (d["jovens"] or []):
+        k, nas = str(x["u"]), x.get("nas")
+        if not nas: continue
+        if k not in q: q[k] = [nas]
+        elif q[k][0] != nas and d["data"] >= (q[k][1] if len(q[k]) > 1 else ""): q[k] = [nas, d["data"]]; novos.add(x["u"])
+    obs = carregar(OBS, {"uids": []})
+    if novos & {int(u) for u in obs["uids"]}: gravar(OBS, obs | {"uids": [u for u in obs["uids"] if int(u) not in novos]})
+    gravar(QUEM, todos); return {k: v[1] for k, v in q.items() if len(v) > 1}
 
 def melhor_nota(x): return max((f[0] for f in x["f"].values()), default=None)
 
@@ -560,12 +587,13 @@ def gerar(save, cfg):
     if memo and memo.get("pesos") != json.loads(json.dumps(N.P)): memo = {}      # pesos mudaram: as médias guardadas não servem
     d, nova = montar(L, save, manuais, cfg, memo)
     if nova: gravar(MEMO, {chave: nova | {"data": d["data"]}})      # só a carreira atual
+    trocados = conferir_identidades(d, chave); marcados = carregar(OBS, marcados)
     todos = carregar(HIST, {}); h = todos.setdefault(chave, {})
     h[d["data"]] = {str(x["u"]): [x["min"], melhor_nota(x), x["v"], x["gol"], x["nm"], x["clube"]] for x in d["jogadores"]}
     for k in sorted(h)[:-60]: del h[k]
     gravar(HIST, todos)
     datas = sorted(k for k in h if k <= d["data"])[-cfg["saves_no_grafico"]:]; d["datas"] = datas
-    for x in d["jogadores"]: x["h"] = [[i] + h[k][str(x["u"])] for i, k in enumerate(datas) if str(x["u"]) in h[k]]
+    for x in d["jogadores"]: x["h"] = [[i] + h[k][str(x["u"])] for i, k in enumerate(datas) if str(x["u"]) in h[k] and k >= trocados.get(str(x["u"]), "")]
     for x in d["jogadores"]:      # minutos que caem são temporada nova: o gráfico e as variações recomeçam ali
         x["h"] = x["h"][max((i for i in range(1, len(x["h"])) if x["h"][i][1] < .8 * x["h"][i - 1][1]), default=0):]
     gravar(DADOS, d)

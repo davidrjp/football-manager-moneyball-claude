@@ -7,5 +7,5 @@ Esta pasta é a central de observação do FM desta pessoa. Fale em português s
 - Para atualizar, na pasta `sistema`: `.venv\Scripts\python.exe -X utf8 central.py gerar`. Para conferir problemas, troque `gerar` por `diagnostico`.
 - Os saves são só para leitura. Nunca escreva neles.
 - Valores em `dados.json` estão em libras, e salários em libras por semana. Mostre sempre na moeda de `config.json`.
-- Para responder sobre contratações, leia `central/dados.json`: `jogadores`, `livres`, `jovens` e `negocios`. As notas de jovens só se comparam entre jovens.
+- Para responder sobre contratações, leia `central/dados.json`: `jogadores`, `livres`, `jovens` e `negocios`. As notas de jovens só se comparam entre jovens. `es` é o estilo por posição (o que ele mais faz, não se é bom), `nc` o nome completo e `nas` o nascimento: use os dois últimos para não confundir jogadores de mesmo nome.
 - Instalar, consertar ou mudar a central: use a skill `central-fm`, em `%USERPROFILE%\.claude\skills\central-fm\SKILL.md`.

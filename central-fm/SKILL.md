@@ -7,11 +7,13 @@ description: Instala e mantém a central de observação do Football Manager 27 
 
 A central tem cinco abas:
 
-- **Destaques:** os 10 melhores de cada posição, com filtros de idade, valor, liga e minutos.
+- **Destaques:** os 10 melhores de cada posição, com filtros de estilo, idade, valor, liga e minutos.
 - **Livres:** jogadores sem clube, com nota pela temporada mais recente em que jogaram.
 - **Jovens:** até 20 anos com um jeito barato de contratar (contrato acabando, contrato de base, sem contrato profissional ou multa baixa) e as datas estimadas das próximas fornadas da base.
 - **Negociações:** quem vem, quem sai e quem chegou. No FM 27, também tenta mostrar as propostas em andamento.
 - **Observados:** a evolução a cada save.
+
+Cada jogador com 450 minutos ou mais recebe um **estilo**, o que ele mais faz em campo pelas estatísticas (por exemplo, "Lateral que cruza"), que também é filtro em Destaques, Livres e Jovens. Ao abrir um jogador, aparecem o nome completo e a data de nascimento, para não confundir dois de mesmo nome.
 
 Tudo é lido do save, no computador da pessoa. Os scripts copiam o save para uma pasta temporária e nunca escrevem nele.
 
@@ -58,7 +60,7 @@ Se você já está rodando no computador, dentro do projeto, siga para o passo 1
 
 ## Se a central já estava instalada
 
-Quem instalou a versão anterior (só Destaques e Observados) não precisa recomeçar:
+Quem instalou uma versão anterior não precisa recomeçar. Se já tem as cinco abas, bastam os itens 2 e 5; depois, a central relê o save uma vez. Quem só tinha Destaques e Observados faz tudo:
 
 1. Faça o passo 0, se ainda não houver o projeto.
 2. Rode o passo 2. Ele troca os programas e atualiza o fmsave, e mantém ligas, estrelas e histórico.
@@ -131,6 +133,10 @@ Se `clube` vier vazio ou errado no diagnóstico, escreva o nome em `"clube"`.
 
 Cada estatística é comparada com a média da posição e entra na nota com os pontos de `pesos.json`, na pasta `sistema`. Se a pessoa quiser valorizar outra coisa (por exemplo, laterais que cruzam mais), mude os pontos ali e gere de novo. As estatísticas possíveis estão em `nucleo.py`. Rodar o passo 2 de novo restaura os pesos originais: guarde uma cópia antes.
 
+### Estilos
+
+Os estilos de cada posição, com as estatísticas que os definem e a explicação que aparece na tela, estão em `estilos.py`, na pasta `sistema`. São uma leitura dos números, então o time e o esquema influenciam. Não apresente o estilo como a função do jogador no FM. "Equilibrado" quer dizer que nenhum se destaca. Uma posição com menos de 30 jogadores para comparar fica sem estilo. Rodar o passo 2 de novo restaura o arquivo original.
+
 ### Moeda
 
 O save guarda tudo em libras, e salários por semana. Até acertar a moeda, a central mostra libras. **Não suponha o câmbio:** ele é o de dentro do jogo e pode mudar de um save ou de uma versão para outra. Pergunte qual moeda a pessoa usa no jogo e peça o salário exato de alguém do elenco dela, como aparece na tela, e se é por semana, mês ou ano. Depois rode:
@@ -152,6 +158,8 @@ A "multa baixa" da aba Jovens fica perto de 270 mil libras, convertida. Para mud
 Cria `Central FM\Central.html`. Abra e confira com a pessoa. Isto prova que a leitura funciona. A atualização automática vem no passo 6; o `Atualizar central.bat` é o plano B.
 
 **Observados:** se a mensagem final disser "não lidos", a lista do jogo não saiu do save. A central funciona igual, e a pessoa marca os jogadores com a estrela. Se vier um número, peça para comparar com a lista de observados do jogo: o formato foi descoberto no FM 26 e pode ter mudado. Se os nomes estiverem errados, diga para ignorar essa parte e, em `sistema\central.py`, faça `observados_do_jogo` retornar `None`.
+
+**Números reaproveitados:** o jogo dá a jogadores novos o número interno de quem se aposentou. A central guarda o nascimento de cada um em `identidades.json`. Quando o número muda de dono, o gráfico recomeça e a estrela do antigo sai. É esperado.
 
 **Confira as abas novas com a pessoa:**
 
