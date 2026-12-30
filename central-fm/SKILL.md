@@ -5,15 +5,18 @@ description: Instala e mantém a central de observação do Football Manager 27 
 
 # Central de observação do FM
 
-A central tem cinco abas:
+A central tem seis abas:
 
-- **Destaques:** os 10 melhores de cada posição, com filtros de estilo, idade, valor, liga e minutos.
+- **Destaques:** os melhores de cada posição, com busca, ordenação e filtros de alcance, estilo, pé, idade, valor, liga e minutos.
+- **Minha tática:** o encaixe de cada jogador nas vagas da tática salva, onde reforçar e o painel **Análise**, que cruza tática, funções e elenco.
 - **Livres:** jogadores sem clube, com nota pela temporada mais recente em que jogaram.
 - **Jovens:** até 20 anos com um jeito barato de contratar (contrato acabando, contrato de base, sem contrato profissional ou multa baixa) e as datas estimadas das próximas fornadas da base.
 - **Negociações:** quem vem, quem sai e quem chegou. No FM 27, também tenta mostrar as propostas em andamento.
 - **Observados:** a evolução a cada save.
 
 Cada jogador com 450 minutos ou mais recebe um **estilo**, o que ele mais faz em campo pelas estatísticas (por exemplo, "Lateral que cruza"), que também é filtro em Destaques, Livres e Jovens. Ao abrir um jogador, aparecem o nome completo e a data de nascimento, para não confundir dois de mesmo nome.
+
+O **alcance** ("Sem sinal contra", "Difícil", "Inviável") é uma estimativa por reputação, salário e clube. O save não diz quem quer vir: nunca apresente isso como o interesse real. "Recusou sua proposta" é lido no save.
 
 Tudo é lido do save, no computador da pessoa. Os scripts copiam o save para uma pasta temporária e nunca escrevem nele.
 
@@ -30,7 +33,7 @@ Este pacote foi testado em um Mac com saves do FM 26. **Não foi testado no Wind
 3. Se a lista de observados do jogo sai do save do FM 27 (passo 4).
 4. Se você consegue controlar o FM 27 pela tela no Windows (passo 5).
 5. Se a central funciona instalada como app no Windows (passo 6).
-6. Se as abas Livres, Jovens e Negociações saem completas do FM 27, se as propostas em andamento batem com o jogo e se a resposta de cada jogador é lida certo (passo 4).
+6. Se as abas Minha tática, Livres, Jovens e Negociações saem completas do FM 27, se as propostas em andamento batem com o jogo e se a resposta de cada jogador é lida certo (passo 4).
 7. Se a central reconhece a virada de temporada em ligas europeias (passo 3). Com saves reais, só foi conferida em ligas sul-americanas.
 8. Se uma conversa de um projeto do Claude roda no computador com Windows (passo 0).
 
@@ -60,7 +63,7 @@ Se você já está rodando no computador, dentro do projeto, siga para o passo 1
 
 ## Se a central já estava instalada
 
-Quem instalou uma versão anterior não precisa recomeçar. Se já tem as cinco abas, bastam os itens 2 e 5; depois, a central relê o save uma vez. Quem só tinha Destaques e Observados faz tudo:
+Quem instalou uma versão anterior não precisa recomeçar. Se já tem Livres, Jovens e Negociações, bastam os itens 2 e 5; depois, a central relê o save uma vez. Quem só tinha Destaques e Observados faz tudo:
 
 1. Faça o passo 0, se ainda não houver o projeto.
 2. Rode o passo 2. Ele troca os programas e atualiza o fmsave, e mantém ligas, estrelas e histórico.
@@ -133,6 +136,26 @@ Se `clube` vier vazio ou errado no diagnóstico, escreva o nome em `"clube"`.
 
 Cada estatística é comparada com a média da posição e entra na nota com os pontos de `pesos.json`, na pasta `sistema`. Se a pessoa quiser valorizar outra coisa (por exemplo, laterais que cruzam mais), mude os pontos ali e gere de novo. As estatísticas possíveis estão em `nucleo.py`. Rodar o passo 2 de novo restaura os pesos originais: guarde uma cópia antes.
 
+### Minha tática
+
+A aba lê até 4 táticas do time principal. Confira com a pessoa se as vagas e os papéis batem com o jogo.
+
+- **Papéis sem nome:** a mensagem de `gerar` e o diagnóstico (`abas.tatica.papeis_sem_nome`) mostram códigos como `AML:com:0x800000`. A central usa os pesos comuns da posição nesses casos. Para nomear um, pergunte à pessoa que função aparece naquela vaga e acrescente a linha em `PAPEIS`, no topo de `tatica.py`, com um nome que exista em `COM` ou `SEM`.
+- **Jeito de jogar:** a Análise aponta o que mais combina com o elenco. Se a pessoa quer jogar de um jeito específico, escreva em `config.json` `"estilo_de_jogo"` com o nome exato que aparece na Análise, por exemplo `"Passe curto e rápido"`.
+- **Função individual:** uma função dada só a um jogador, e não à posição, não aparece no save.
+
+**Instruções de equipe (opcional).** O save guarda as instruções como números sem nome. Sem elas a Análise funciona, mas olha só formação, funções e jogadores. Para incluí-las, peça à pessoa que mostre a tela de instruções à equipe (ou capturas dela) logo depois de salvar o jogo, gere a central e crie `sistema\central\instrucoes.json`:
+
+```json
+[{"nome": "NOME DA TÁTICA", "data": "AAAA-MM-DD",
+  "bruto": [0, 0, 0],
+  "valores": {"passes": "Mais curtos", "ritmo": "Normal", "linha": "Normal"}}]
+```
+
+- `nome` e `bruto`: copie de `central\dados.json`, em `tatica.lista` (`bruto` tem 19 números). `data` é a data do jogo. Quando a pessoa muda uma instrução, os números mudam e a tela avisa que a leitura ficou velha.
+- `valores`: só o que você viu na tela. Não preencha por suposição. As chaves são `passes`, `ritmo`, `largura`, `transicao_of`, `liberdade`, `recepcao`, `construir`, `tiro_de_meta`, `gr`, `finta_meio`, `finta_final`, `paciencia`, `corridas`, `bloco`, `linha`, `pressao`, `transicao_def`, `por_fora`, `cruzamentos_def`.
+- A Análise só tira conclusões destes textos, escritos assim: `passes` "Mais curtos"; `ritmo` "Normal"; `largura` "Largura"; `transicao_of` "Contra-ataque"; `recepcao` "Passar para o espaço" ou "Equilibrado"; `construir` "Sair da pressão"; `tiro_de_meta` "Curta"; `gr` com a palavra "centrais"; `finta_meio` e `finta_final` "Desencorajar" ou "Equilibrado"; `paciencia` "Levar a bola até à área"; `bloco` "Pressão alta" ou "Bloco médio"; `linha` "Mais avançada" ou "Normal"; `pressao` "Com muito mais frequência"; `transicao_def` "Contra-pressão"; `por_fora` "Obrigar a jogar por fora"; `cruzamentos_def` "Impedir cruzamentos". Se o jogo da pessoa usa outras palavras para a mesma opção, escreva a forma desta lista. Outros valores só aparecem na tela.
+
 ### Estilos
 
 Os estilos de cada posição, com as estatísticas que os definem e a explicação que aparece na tela, estão em `estilos.py`, na pasta `sistema`. São uma leitura dos números, então o time e o esquema influenciam. Não apresente o estilo como a função do jogador no FM. "Equilibrado" quer dizer que nenhum se destaca. Uma posição com menos de 30 jogadores para comparar fica sem estilo. Rodar o passo 2 de novo restaura o arquivo original.
@@ -164,6 +187,7 @@ Cria `Central FM\Central.html`. Abra e confira com a pessoa. Isto prova que a le
 **Confira as abas novas com a pessoa:**
 
 - **Negociações:** quem já fechou com o clube dela deve aparecer em "Chegando", nunca em "acertaram com outro clube". Compare a quantidade e os nomes com as transferências acertadas que o jogo mostra: quem ainda não respondeu fica em "Contratos oferecidos, sem resposta", e quem recusou não aparece. No FM 27, compare as propostas em andamento com o jogo.
+- **Minha tática:** compare as vagas, os titulares e a verba com o jogo.
 - **Livres:** abra dois no jogo e veja se estão mesmo sem clube.
 - **Jovens:** confira a data do fim do contrato ou a multa de dois deles. As regras de pré-contrato e de menores de 18 mudam de país para país, então a aba aponta oportunidades, e não garante que o jogo deixe contratar.
 - **Fornadas:** as datas são estimadas pelas assinaturas em grupo de garotos no último ano. Na primeira temporada podem faltar ou estar erradas. Diga isso.

@@ -1,6 +1,6 @@
 # Central de observação para Football Manager (moneyball + Claude)
 
-Skill para o Claude que lê o seu save do **Football Manager 26 ou 27** e monta uma tela em português com os melhores jogadores por posição, usando estatísticas no estilo **moneyball**. Funciona como um olheiro: destaques, jogadores livres, jovens baratos, negociações e observados.
+Skill para o Claude que lê o seu save do **Football Manager 26 ou 27** e monta uma tela em português com os melhores jogadores por posição, usando estatísticas no estilo **moneyball**. Funciona como um olheiro: destaques, reforços para a sua tática, jogadores livres, jovens baratos, negociações e observados.
 
 *English: a Claude skill that reads your Football Manager 26/27 save file (read-only) and builds a moneyball scouting dashboard in Brazilian Portuguese.*
 
@@ -38,6 +38,19 @@ Cada estatística por 90 minutos é comparada com a média dos jogadores da mesm
 
 Além da nota, a central mostra o que cada jogador mais faz em campo, como "Zagueiro construtor" ou "Atacante móvel". Ela compara os números dele por 90 minutos com os da posição. O estilo não diz se o jogador é bom e não é a função escolhida no jogo. Precisa de 450 minutos. Dá para filtrar por estilo em Destaques, Livres e Jovens. As regras ficam em [`estilos.py`](central-fm/scripts/estilos.py).
 
+## Minha tática
+
+A central lê no save a sua tática e os seus titulares, e mostra:
+
+- **Vagas e reforços:** o encaixe de cada jogador em cada vaga, onde o seu time está mais fraco e quem encaixa melhor. O pé conta nas funções que dependem do lado.
+- **Análise:** que jeito de jogar combina com o seu elenco, funções que não combinam com o jogador e o que testar. É a única parte que usa atributos, só os visíveis no jogo. As instruções de equipe entram se você pedir ao Claude para lê-las na tela.
+
+Os pesos de cada papel são uma escolha da central e ficam em [`tatica.py`](central-fm/scripts/tatica.py).
+
+## Quem aceitaria vir
+
+O save não diz quem quer jogar no seu clube. A central **estima**, comparando reputação, salário e clube atual com os seus, e esconde por padrão quem parece fora de alcance. Pode errar. Já "Recusou sua proposta" é lido no save.
+
 ## Segurança e privacidade
 
 - O programa **não abre portas** nem cria acesso remoto ao seu computador.
@@ -52,6 +65,7 @@ Baixe só pela página de Releases deste repositório.
 ## Créditos
 
 - Central: **[davidrjp](https://github.com/davidrjp)**.
+- Minha tática e interesse estimado: a ideia, os pesos e os nomes dos papéis partiram da versão que o Felipe fez para a central.
 - Leitura do save: [fmsave](https://github.com/rhiever/fmsave), de Randal S. Olson e colaboradores, licença MIT.
 - Inspiração: [FM26 Moneyball Spreadsheet and Views](https://www.fmscout.com/a-fm26-moneyball-spreadsheet-and-views.html), de Skidders1979. Este projeto não inclui as views nem os pesos dele. Se quiser as views dentro do jogo, baixe na página original.
 

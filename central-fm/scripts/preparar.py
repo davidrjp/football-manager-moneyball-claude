@@ -40,7 +40,7 @@ def main():
     print("Pasta do FM:", fm)
 
     sis = a.destino / "sistema"; sis.mkdir(parents=True, exist_ok=True)
-    for n in ("central.py", "estilos.py", "nucleo.py", "paises.py", "pesos.json", "views.py"): shutil.copyfile(RAIZ / "scripts" / n, sis / n)
+    for n in ("central.py", "analise.py", "estilos.py", "interesse.py", "tatica.py", "nucleo.py", "paises.py", "pesos.json", "views.py"): shutil.copyfile(RAIZ / "scripts" / n, sis / n)
     shutil.copyfile(RAIZ / "assets/central.html", sis / "central.html")
     py = sis / ".venv" / ("Scripts/python.exe" if WIN else "bin/python")
     if not py.exists(): print("Criando o ambiente Python..."); rodar(sys.executable, "-m", "venv", sis / ".venv")
