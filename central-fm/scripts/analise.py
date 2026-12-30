@@ -231,7 +231,7 @@ def analisar(t, meus, rivais, guardadas, fichas, jogou, querido=""):
     if sa and ce and ce["com"] == "Centroavante recuado": B.append(f"{nome(X[ce['n']])} vem buscar o jogo e {nome(X[sa['n']])} ataca o espaço que ele deixa. É a troca que o passe curto pede.")
     if curto and g_("tiro_de_meta") == "Curta" and g_("paciencia") == "Levar a bola até à área": B.append("Passe curto, tiro de meta curto e levar a bola até a área são coerentes com o jogo de controle.")
     if g_("por_fora") == "Obrigar a jogar por fora" and g_("cruzamentos_def") == "Impedir cruzamentos": B.append("Você empurra o rival para fora e depois impede o cruzamento. Uma instrução completa a outra.")
-    for v in troca_meio: B.append(f"{nome(X[v['n']]) if X[v['n']] else 'O meia'} {'joga perto do ataque' if v['com'] == 'Segundo atacante' else 'arma'} com a bola e desce para fechar o meio sem ela. Isso dá três no meio na hora de defender.")
+    for v in troca_meio: B.append(f"{nome(X[v['n']]) if X[v['n']] else 'O meia'} {'joga perto do ataque' if v['com'] == 'Segundo atacante' else 'arma' if v['com'] in COM else 'joga à frente do meio'} com a bola e desce para fechar o meio sem ela. Isso dá três no meio na hora de defender.")
     A.sort(key=lambda x: (x["o"], -x["p"]))
     # 4. veredito
     q, top, seg = est[foco], estilos[0], estilos[1]; onde = lambda n: "acima da média" if n >= 55 else "na média" if n >= 45 else "abaixo da média"

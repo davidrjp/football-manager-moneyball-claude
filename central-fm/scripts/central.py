@@ -133,9 +133,10 @@ def ler(save, manuais, cfg):
         jogo = observados_do_jogo(s); rel["observados_do_jogo"] = {"ok": jogo is not None, "registros": len(jogo or {})}
         ids = {r.player_uid for r in stats} | set(jogo or {}) | manuais
         jog = {p.uid: p for p in jogadores if p.uid in ids}
-        def calendario():      # (data, temporada, jogado, time da casa, time de fora, país; None se for jogo internacional)
+        def calendario():      # (data, temporada, jogado, time da casa, time de fora, país; None se for jogo internacional, competição, clubes)
             n = lambda u: clubes[u].nation_id if u in clubes else None
-            return [(j.date, j.season_start_year, j.played, j.home_team_id, j.away_team_id, paises.get(a) if (a := n(j.home_club_uid)) is not None and a == n(j.away_club_uid) and j.round_index is not None else None)
+            return [(j.date, j.season_start_year, j.played, j.home_team_id, j.away_team_id, paises.get(a) if (a := n(j.home_club_uid)) is not None and a == n(j.away_club_uid) and j.round_index is not None else None,
+                     dbid.get(c) or -c if (c := getattr(j, "competition_id", None)) is not None else None, j.home_club_uid, j.away_club_uid)
                     for j in s.fixtures() if j.date and j.home_team_slot in (None, 0) and j.away_team_slot in (None, 0)]
         jogos = tentar("calendario", calendario, [], rel)
         data, carreira = info.game_date, getattr(info, "career_id", None)
@@ -227,7 +228,7 @@ def virada(L, alvo, outros):
     O começo e o fim de cada temporada vêm do calendário de jogos do save, então vale para ligas de ano civil e para as que cruzam o ano.
     alvo = país -> times das ligas usadas; outros = países só da aba Jovens. Devolve (atrasados, zerados, alguma temporada cruza o ano)."""
     temporadas, feitos, minutos, donos = defaultdict(dict), defaultdict(list), defaultdict(float), defaultdict(set)
-    for d, ano, jogado, a, b, pais in L["jogos"]:
+    for d, ano, jogado, a, b, pais, *_ in L["jogos"]:
         if jogado: feitos[a].append(d); feitos[b].append(d)
         if pais is None or ano is None: continue
         x = temporadas[pais].setdefault(ano, [d, d, 0, 0]); x[0] = min(x[0], d); x[1] = max(x[1], d); x[2 + bool(jogado)] += 1
@@ -248,6 +249,24 @@ def virada(L, alvo, outros):
         else: fim[pais] = ult
     return {p for p, f in fim.items() if any(c > f for q, c in comeco.items() if q in alvo)}, zerados, cruza
 
+def times_do_calendario(L, cand):
+    """Competição -> {time: (clube, jogos)} da temporada que vale, só para liga em que todos se enfrentam.
+    O save guarda pedaços de tabelas da temporada passada e, às vezes, parte a atual: quem subiu ou caiu aparece em duas ligas, e outros somem.
+    Vale a temporada mais nova que já começou em alguma liga do país; assim a segunda divisão acompanha a primeira mesmo que comece meses depois."""
+    times, rivais = defaultdict(dict), defaultdict(lambda: defaultdict(set)); comecou, g0 = {}, genero(L["clubes"].get(L["meu"])) or 0
+    for _, ano, jogado, a, b, pais, d, ca, cb in L["jogos"]:
+        if d not in cand or ano is None or pais is None or a is None or b is None: continue
+        if any(genero(L["clubes"].get(c)) not in (None, g0) for c in (ca, cb)): continue
+        for x, y, c in ((a, b, ca), (b, a, cb)):
+            rivais[d, ano][x].add(y); times[d, ano][x] = (c, times[d, ano].get(x, (c, 0))[1] + bool(jogado))
+    cheias = {k for k, r in rivais.items() if len(r) >= 8 and statistics.median(map(len, r.values())) >= .9 * (len(r) - 1)}      # copa, estadual e liga em zonas não passam
+    for d, ano in cheias:
+        if any(j for _, j in times[d, ano].values()): comecou[cand[d][0]] = max(ano, comecou.get(cand[d][0], ano))
+    vale = {}
+    for d, ano in cheias:
+        if ano <= comecou.get(cand[d][0], ano - 1): vale[d] = max(ano, vale.get(d, ano))
+    return {d: times[d, ano] for d, ano in vale.items()}
+
 def ligas_do_save(L, lin, cfg, memo={}):
     """Descobre as ligas nacionais pelas tabelas: o save não guarda nomes de competições.
     De cada time vale a competição com a maior tabela única (desempate: mais jogos), o que separa liga de estadual e de copa em grupos."""
@@ -264,6 +283,9 @@ def ligas_do_save(L, lin, cfg, memo={}):
         pais = Counter(L["clubes"][c].nation_id for c, _ in ts.values() if c in L["clubes"]).most_common(1)
         if len(ts) < 8 or maior[d] < 8 or not pais or pais[0][1] < .8 * len(ts): continue     # pequeno demais ou internacional
         cand[d] = (pais[0][0], ts, statistics.mean(j for _, j in ts.values()))
+    for d, ts in times_do_calendario(L, cand).items():      # o calendário corrige quem está em cada liga
+        if set(ts) == set(cand[d][1]): continue      # nada a corrigir: a tabela conta também os jogos contra times B
+        cand[d] = (cand[d][0], ts, statistics.mean(j for _, j in ts.values())); maior[d] = len(ts); todos[d] = set(ts)
     # liga em zonas: no fim da temporada o save pode pôr uma das zonas em outra competição, mas os times seguem nas tabelas pequenas da liga
     for z in sorted(cand, key=lambda d: len(todos[d])):
         for d in [d for d in cand if d != z and cand[d][0] == cand[z][0] and len(todos[d]) > len(todos[z])]:
