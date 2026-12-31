@@ -1,6 +1,6 @@
 # Central de observação para Football Manager (moneyball + Claude)
 
-Skill para o Claude que lê o seu save do **Football Manager 26 ou 27** e monta uma tela em português com os melhores jogadores por posição, usando estatísticas no estilo **moneyball**. Funciona como um olheiro: destaques, reforços para a sua tática, jogadores livres, jovens baratos, negociações, emprestados e observados.
+Skill para o Claude que lê o seu save do **Football Manager 26 ou 27** e monta uma tela em português com os melhores jogadores por posição, usando estatísticas no estilo **moneyball**. Funciona como um olheiro: os melhores do mercado, reforços para a sua tática, jogadores livres, jovens baratos, negociações, emprestados e observados.
 
 *English: a Claude skill that reads your Football Manager 26/27 save file (read-only) and builds a moneyball scouting dashboard in Brazilian Portuguese.*
 
@@ -36,9 +36,21 @@ Cada estatística por 90 minutos é comparada com a média dos jogadores da mesm
 
 ## Estilo do jogador
 
-Além da nota, a central mostra o que cada jogador mais faz em campo, como "Zagueiro construtor" ou "Atacante móvel". Ela compara os números dele por 90 minutos com os da posição. O estilo não diz se o jogador é bom e não é a função escolhida no jogo. Precisa de 450 minutos. Dá para filtrar por estilo em Destaques, Livres e Jovens. As regras ficam em [`estilos.py`](central-fm/scripts/estilos.py).
+Além da nota, a central mostra o que cada jogador mais faz em campo, como "Zagueiro construtor" ou "Atacante móvel". Ela compara os números dele por 90 minutos com os da posição. O estilo não diz se o jogador é bom e não é a função escolhida no jogo. Precisa de 450 minutos. Dá para filtrar por estilo em Jogadores, Livres e Jovens. As regras ficam em [`estilos.py`](central-fm/scripts/estilos.py).
 
-## Minha tática
+## A tela
+
+Tem três painéis: o menu com um campinho para escolher a posição, a lista no meio e a ficha do jogador ao lado. A busca procura em todas as posições, os filtros mostram quantos jogadores cada opção deixa, e dá para comparar até três jogadores com o seu titular. Funciona com o teclado e nos modos claro e escuro.
+
+## Jovens
+
+Mostra garotos com um jeito barato de contratar, separados em quem já é **firme no profissional**, quem está começando e quem só jogou na base. Cada um tem **estrelas** de nível atual e de potencial, em que 3 estrelas é a média do seu time principal.
+
+**Aviso de spoiler:** as estrelas vêm dos valores exatos do save, que o jogo esconde. Seu olheiro só dá uma estimativa, então elas podem ser diferentes das que você vê no jogo. Elas não entram na nota.
+
+A **cláusula de rescisão** aparece na ficha e como filtro em Jogadores e Jovens. As que dependem de uma condição, como o rebaixamento do clube, vêm com a condição escrita.
+
+## Tática e Análise
 
 A central lê no save a sua tática e os seus titulares, e mostra:
 
@@ -71,7 +83,7 @@ Baixe só pela página de Releases deste repositório.
 ## Créditos
 
 - Central: **[davidrjp](https://github.com/davidrjp)**.
-- Minha tática e interesse estimado: a ideia, os pesos e os nomes dos papéis partiram da versão que o Felipe fez para a central.
+- Tática e interesse estimado: a ideia, os pesos e os nomes dos papéis partiram da versão que o Felipe fez para a central.
 - Leitura do save: [fmsave](https://github.com/rhiever/fmsave), de Randal S. Olson e colaboradores, licença MIT.
 - Inspiração: [FM26 Moneyball Spreadsheet and Views](https://www.fmscout.com/a-fm26-moneyball-spreadsheet-and-views.html), de Skidders1979. Este projeto não inclui as views nem os pesos dele. Se quiser as views dentro do jogo, baixe na página original.
 

@@ -89,14 +89,14 @@ def lesoes(s, ids):
     except Exception: pass
     return d
 
-def montar(lido, eu, data, stats, liga, paises, clubes, acertado, nomes, civis=()):
+def montar(lido, eu, data, stats, liga, paises, clubes, acertado, nomes, civis=(), estendido=lambda p: None):
     """civis: países em que o calendário do save mostra a temporada dentro de um ano só."""
     P, jogos, num, datas, machucou = lido; combinado = papeis(); times = {p.team_id for p in P}; do_time = defaultdict(dict)
     for r in stats:
         if r.team_id in times and r.minutes: do_time[r.team_id][r.player_uid] = r
     fora, aqui = [], []
     for p in P:
-        meu = p.loan_parent_club_uid == eu; ct = p.contract; r = do_time[p.team_id].get(p.uid); k = clubes.get(p.club_uid)
+        meu = p.loan_parent_club_uid == eu; ct = p.contract; r = do_time[p.team_id].get(p.uid); k = clubes.get(p.club_uid); novo = estendido(p); volta = novo or p.loan_end      # empréstimo já estendido: vale o fim novo
         desde = [j for j in jogos.get(p.uid, []) if (not p.loan_start or j.date >= p.loan_start) and j.date <= data]
         comp = defaultdict(int)
         for j in desde: comp[num.get(j.competition_id)] += 1
@@ -104,7 +104,8 @@ def montar(lido, eu, data, stats, liga, paises, clubes, acertado, nomes, civis=(
         div = next((DIVISOES[c] for c in sorted(comp, key=lambda c: -comp[c]) if c in DIVISOES), None)
         x = dict(**nomes(p), u=p.uid, n=p.name or f"Jogador {p.uid}", i=p.age or 0, pos=list((p.natural_positions or ()) + (p.accomplished_positions or ())), clube=p.club_short_name or "?" if meu else (clubes[p.loan_parent_club_uid].short_name if p.loan_parent_club_uid in clubes else p.loan_parent_club_name),
                  jg=(r.starts or 0) + (r.substitute_appearances or 0) if r else 0, tit=(r.starts or 0) if r else 0, min=r.minutes if r else 0, gol=(r.goals or 0) if r else 0, ast=(r.assists or 0) if r else 0,
-                 nm=round(r.average_rating, 2) if r and r.average_rating else None, ini=p.loan_start.isoformat() if p.loan_start else None, volta=p.loan_end.isoformat() if p.loan_end else None, fim=ct.end.isoformat() if ct and ct.end else None)
+                 nm=round(r.average_rating, 2) if r and r.average_rating else None, ini=p.loan_start.isoformat() if p.loan_start else None, volta=volta.isoformat() if volta else None, fim=ct.end.isoformat() if ct and ct.end else None)
+        if novo: x["ext"] = 1
         if meu: x["liga"] = (liga.get(p.team_id) or div or pais or "").replace(" - ", ", ") or None
         colegas = [o.average_rating for u, o in do_time[p.team_id].items() if u != p.uid and o.average_rating and o.minutes >= MIN_COLEGA]
         if x["nm"] and len(colegas) >= COLEGAS_MIN: x["col"] = [round(statistics.median(colegas), 2), 1 + sum(c > r.average_rating for c in colegas), len(colegas) + 1]   # mediana dos outros, lugar dele, de quantos
@@ -117,7 +118,7 @@ def montar(lido, eu, data, stats, liga, paises, clubes, acertado, nomes, civis=(
         jan = desde[-JANELA:]; jogou = sum(min(j.minutes or 0, 90) for j in jan); av = []
         if como == "menos": av.append(["menos"])
         elif len(jan) >= JOGOS_MIN and jogou < POUCO * 90 * len(jan): av.append(["parado", jogou, len(jan)])
-        if p.loan_end and 0 <= (p.loan_end - data).days <= DIAS_EMPRESTIMO: av.append(["volta", (p.loan_end - data).days])
+        if volta and 0 <= (volta - data).days <= DIAS_EMPRESTIMO: av.append(["volta", (volta - data).days])
         ac = acertado(p)
         if ac: x["ac"] = ac
         elif ct and ct.end and ct.end >= data and (ct.end.year == data.year or (ct.end - data).days <= DIAS_CONTRATO): av.append(["contrato"])

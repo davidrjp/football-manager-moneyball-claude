@@ -5,17 +5,18 @@ description: Instala e mantém a central de observação do Football Manager 27 
 
 # Central de observação do FM
 
-A central tem sete abas:
+A central tem três painéis: o menu, com um campo pequeno para escolher a posição, a lista e a ficha do jogador. As seções do menu:
 
-- **Destaques:** os melhores de cada posição, com busca, ordenação e filtros de alcance, estilo, pé, idade, valor, liga e minutos.
-- **Minha tática:** o encaixe de cada jogador nas vagas da tática salva, onde reforçar e o painel **Análise**, que cruza tática, funções e elenco.
+- **Jogadores:** os melhores de cada posição, com busca, ordenação, comparação e filtros de alcance, estilo, pé, idade, valor, cláusula, liga e minutos.
+- **Tática:** o encaixe de cada jogador nas vagas da tática salva e onde reforçar.
+- **Análise:** cruza tática, funções e elenco.
 - **Livres:** jogadores sem clube, com nota pela temporada mais recente em que jogaram.
-- **Jovens:** até 20 anos com um jeito barato de contratar (contrato acabando, contrato de base, sem contrato profissional ou multa baixa) e as datas estimadas das próximas fornadas da base.
+- **Jovens:** até 20 anos com um jeito barato de contratar (contrato acabando, contrato de base, sem contrato profissional ou multa baixa), estrelas de nível atual e potencial, onde cada um jogou e as datas estimadas das próximas fornadas da base.
 - **Negociações:** quem vem, quem sai e quem chegou. No FM 27, também tenta mostrar as propostas em andamento.
 - **Emprestados:** os seus que estão em outros clubes e os de outros clubes que estão com você: jogos, tempo de jogo combinado e real, nota comparada com os companheiros, avisos e uma sugestão do que fazer.
 - **Observados:** a evolução a cada save.
 
-Cada jogador com 450 minutos ou mais recebe um **estilo**, o que ele mais faz em campo pelas estatísticas (por exemplo, "Lateral que cruza"), que também é filtro em Destaques, Livres e Jovens. Ao abrir um jogador, aparecem o nome completo e a data de nascimento, para não confundir dois de mesmo nome.
+Cada jogador com 450 minutos ou mais recebe um **estilo**, o que ele mais faz em campo pelas estatísticas (por exemplo, "Lateral que cruza"), que também é filtro em Jogadores, Livres e Jovens. Ao abrir um jogador, aparecem o nome completo e a data de nascimento, para não confundir dois de mesmo nome.
 
 O **alcance** ("Sem sinal contra", "Difícil", "Inviável") é uma estimativa por reputação, salário e clube. O save não diz quem quer vir: nunca apresente isso como o interesse real. "Recusou sua proposta" é lido no save.
 
@@ -24,6 +25,10 @@ Tudo é lido do save, no computador da pessoa. Os scripts copiam o save para uma
 Ela precisa rodar no computador onde está o jogo: use a aba Code do app do Claude no Windows. Se você estiver em um ambiente na nuvem, sem acesso à pasta Documentos da pessoa, pare e mostre a ela como abrir a conversa no computador (passo 0).
 
 Fale em português simples. Peça autorização antes de instalar programas e antes de controlar a tela. Dentro do jogo, faça só a importação das views, se a pessoa quiser (passo 5).
+
+As **estrelas** dos Jovens usam os valores exatos do save, que o jogo esconde do jogador. Três estrelas é a capacidade média do time principal da pessoa. Avise na instalação que elas revelam o potencial real e podem ser diferentes das do jogo. Elas não entram na nota.
+
+A **cláusula de rescisão** mostrada é a menor que vale hoje para o clube da pessoa. As que dependem de condição aparecem só na ficha, com a condição escrita.
 
 ## O que ainda não foi testado
 
@@ -34,7 +39,7 @@ Este pacote foi testado em um Mac com saves do FM 26. **Não foi testado no Wind
 3. Se a lista de observados do jogo sai do save do FM 27 (passo 4).
 4. Se você consegue controlar o FM 27 pela tela no Windows (passo 5).
 5. Se a central funciona instalada como app no Windows (passo 6).
-6. Se as abas Minha tática, Livres, Jovens, Negociações e Emprestados saem completas do FM 27, se as propostas em andamento batem com o jogo e se a resposta de cada jogador é lida certo (passo 4).
+6. Se as seções Tática, Livres, Jovens, Negociações e Emprestados saem completas do FM 27, se as propostas em andamento batem com o jogo e se a resposta de cada jogador é lida certo (passo 4).
 7. Se a central reconhece a virada de temporada em ligas europeias (passo 3). Com saves reais, só foi conferida em ligas sul-americanas.
 8. Se uma conversa de um projeto do Claude roda no computador com Windows (passo 0).
 
@@ -64,7 +69,7 @@ Se você já está rodando no computador, dentro do projeto, siga para o passo 1
 
 ## Se a central já estava instalada
 
-Quem instalou uma versão anterior não precisa recomeçar. Se já tem Livres, Jovens e Negociações, bastam os itens 2 e 5; depois, a central relê o save uma vez. Quem só tinha Destaques e Observados faz tudo:
+Quem instalou uma versão anterior não precisa recomeçar. Se já tem Livres, Jovens e Negociações, bastam os itens 2 e 5; depois, a central relê o save uma vez. Quem só tinha Destaques (hoje Jogadores) e Observados faz tudo:
 
 1. Faça o passo 0, se ainda não houver o projeto.
 2. Rode o passo 2. Ele troca os programas e atualiza o fmsave, e mantém ligas, estrelas e histórico.
@@ -137,9 +142,9 @@ Se `clube` vier vazio ou errado no diagnóstico, escreva o nome em `"clube"`.
 
 Cada estatística é comparada com a média da posição e entra na nota com os pontos de `pesos.json`, na pasta `sistema`. Se a pessoa quiser valorizar outra coisa (por exemplo, laterais que cruzam mais), mude os pontos ali e gere de novo. As estatísticas possíveis estão em `nucleo.py`. Rodar o passo 2 de novo restaura os pesos originais: guarde uma cópia antes.
 
-### Minha tática
+### Tática
 
-A aba lê até 4 táticas do time principal. Confira com a pessoa se as vagas e os papéis batem com o jogo.
+A seção lê até 4 táticas do time principal. Confira com a pessoa se as vagas e os papéis batem com o jogo.
 
 - **Papéis sem nome:** a mensagem de `gerar` e o diagnóstico (`abas.tatica.papeis_sem_nome`) mostram códigos como `AML:com:0x800000`. A central usa os pesos comuns da posição nesses casos. Para nomear um, pergunte à pessoa que função aparece naquela vaga e acrescente a linha em `PAPEIS`, no topo de `tatica.py`, com um nome que exista em `COM` ou `SEM`.
 - **Jeito de jogar:** a Análise aponta o que mais combina com o elenco. Se a pessoa quer jogar de um jeito específico, escreva em `config.json` `"estilo_de_jogo"` com o nome exato que aparece na Análise, por exemplo `"Passe curto e rápido"`.
@@ -188,13 +193,13 @@ Cria `Central FM\Central.html`. Abra e confira com a pessoa. Isto prova que a le
 **Confira as abas novas com a pessoa:**
 
 - **Negociações:** quem já fechou com o clube dela deve aparecer em "Chegando", nunca em "acertaram com outro clube". Compare a quantidade e os nomes com as transferências acertadas que o jogo mostra: quem ainda não respondeu fica em "Contratos oferecidos, sem resposta", e quem recusou não aparece. No FM 27, compare as propostas em andamento com o jogo.
-- **Minha tática:** compare as vagas, os titulares e a verba com o jogo.
+- **Tática:** compare as vagas, os titulares e a verba com o jogo.
 - **Emprestados:** confira com o jogo a quantidade, a data de volta e o tempo de jogo combinado de dois deles. O papel combinado foi conferido só no FM 26. Se os códigos lidos não fizerem sentido, a central não mostra papel nenhum. O que é pouco ou muito tempo para cada papel é estimativa, e "O que a central faria" é opinião por regras fixas de `recomenda.py`: não apresente como informação do jogo. A sugestão precisa da tática salva.
 - **Livres:** abra dois no jogo e veja se estão mesmo sem clube.
-- **Jovens:** confira a data do fim do contrato ou a multa de dois deles. As regras de pré-contrato e de menores de 18 mudam de país para país, então a aba aponta oportunidades, e não garante que o jogo deixe contratar.
+- **Jovens:** confira a data do fim do contrato, a cláusula e os minutos no profissional de dois deles. "Firme no profissional" quer dizer minutos suficientes em jogos oficiais do time principal, com média 6,7 ou mais. O corte de minutos sai das ligas usadas do país do clube e aparece em "Como a nota é calculada". As regras de pré-contrato e de menores de 18 mudam de país para país, então a aba aponta oportunidades, e não garante que o jogo deixe contratar.
 - **Fornadas:** as datas são estimadas pelas assinaturas em grupo de garotos no último ano. Na primeira temporada podem faltar ou estar erradas. Diga isso.
 
-**Entre temporadas** é normal a aba Destaques ficar vazia ou curta, porque o jogo zera as estatísticas. A central guarda os pesos e as médias da última temporada lida para continuar avaliando os livres. Por isso vale salvar o jogo e atualizar a central antes de a temporada acabar. Se a primeira leitura for logo depois da virada, as ligas que acabaram de zerar não são reconhecidas e devem entrar após algumas rodadas: avise a pessoa.
+**Entre temporadas** é normal a seção Jogadores ficar vazia ou curta, porque o jogo zera as estatísticas. A central guarda os pesos e as médias da última temporada lida para continuar avaliando os livres. Por isso vale salvar o jogo e atualizar a central antes de a temporada acabar. Se a primeira leitura for logo depois da virada, as ligas que acabaram de zerar não são reconhecidas e devem entrar após algumas rodadas: avise a pessoa.
 
 ## Passo 5 (opcional): views de moneyball no jogo
 

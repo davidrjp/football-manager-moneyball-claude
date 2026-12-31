@@ -1,7 +1,7 @@
 """O que fazer com cada emprestado. É OPINIÃO por regras fixas, não vem do jogo: idade, tempo de jogo, nota, contrato, multa e o lugar que ele teria no elenco.
 O lugar no elenco compara só atributos visíveis, com o que os papéis da sua tática pedem (pesos do painel Análise). Potencial e capacidade, que o jogo esconde, não entram.
 O save não mostra propostas recebidas, se dá para chamar de volta antes do prazo, nem se há opção de compra."""
-import bisect
+import bisect, datetime
 from analise import COM, SEM, PARTE_COM
 
 JOVEM = 21             # até esta idade, jogar vale mais que vender
@@ -51,7 +51,8 @@ def fora(x, p, L, dias, data):
     curto = ["contrato"] in x["av"]; bem = bool(x.get("col")) and x["nm"] >= x["col"][0]; base = p.contract and p.contract.kind and p.contract.kind.raw == 3
     minutos = f"Joga {parte}% dos minutos." if t["parte"] is not None else ""; quando = "quando voltar"; por = []
     if x.get("ac"): return "Deixar sair", [f"Já acertou com {x['ac'][0]}."]
-    if titular or (reserva and idade > JOVEM):
+    if x.get("ext"): acao, por = "Continuar emprestado", [f"O empréstimo já foi estendido até {dia(x['volta'])}.", minutos]
+    elif titular or (reserva and idade > JOVEM):
         por = [frase_lugar(L, quando), minutos]
         acao = "Receber de volta" if perto else "Continuar emprestado" if joga and not titular else "Chamar de volta"
         if not joga and not titular: acao = "Vender"; por.append("Reserva aqui e sem espaço lá: não compensa segurar.")
@@ -82,17 +83,19 @@ def aqui(x, p, L, data, verba, m, moeda):
     if ["contrato"] in x["av"]:
         return "Contratar", por + [f"O contrato dele com o {x['clube']} acaba em {dia(x['fim'])}: nos últimos seis meses você pode acertar de graça." + (" Mas o clube tem opção de estender." if ext else "")]
     if m and verba is not None and m <= verba: return "Contratar", por + [f"A multa, de {dinheiro(m, moeda)}, cabe na sua verba."]
+    if x.get("ext"): return "Continuar emprestado", por + [f"O empréstimo já foi estendido até {dia(x['volta'])}."]
     return "Estender o empréstimo", por + [(f"A multa é de {dinheiro(m, moeda)}, acima da sua verba de {dinheiro(max(verba, 0), moeda)}. " if m and verba is not None else "") + f"O empréstimo acaba em {dia(x['volta'])}: tente estender antes disso."]
 
 def montar(E, todos, clube_uid, pais, paises_clube, liga, tatica, neg, data, verba, moeda):
     """Escreve x["faz"] = [ação, motivo] em cada emprestado."""
     pesos = pesos_de(tatica); vagas = [sum(v["cod"] in l for v in tatica["vagas"]) for l in LADOS]; saem = {x["u"]: x["dia"] for x in neg["saindo"]}; vem = {x["u"]: x["dia"] for x in neg["chegando"]}
+    fim = {x["u"]: x["volta"] for x in E["aqui"]}      # já com as extensões
     meus = [p for p in todos.values() if p.club_uid == clube_uid and p.team_slot == 0]
     def elenco(ate):   # quem ainda estará no time principal nesse dia, mais os que já estão contratados
-        fica = [p for p in meus if not (p.on_loan and p.loan_end and p.loan_end.isoformat() <= ate) and saem.get(p.uid, "9") > ate]
+        fica = [p for p in meus if not (p.on_loan and p.loan_end and (fim.get(p.uid) or p.loan_end.isoformat()) <= ate) and saem.get(p.uid, "9") > ate]
         return fica + [todos[u] for u, d in vem.items() if d <= ate and u in todos]
     for x in E["fora"]:
-        p = todos[x["u"]]; L = lugar(p, elenco(x["volta"] or data.isoformat()), liga, vagas, pesos); a, por = fora(x, p, L, (p.loan_end - data).days if p.loan_end else None, data)
+        p = todos[x["u"]]; L = lugar(p, elenco(x["volta"] or data.isoformat()), liga, vagas, pesos); a, por = fora(x, p, L, (datetime.date.fromisoformat(x["volta"]) - data).days if x["volta"] else None, data)
         x["faz"] = [a, " ".join(t for t in por if t)]; x["lug"] = L
     for x in E["aqui"]:
         p = todos[x["u"]]; ct = p.contract; mesmo = paises_clube(p.loan_parent_club_uid) == pais
