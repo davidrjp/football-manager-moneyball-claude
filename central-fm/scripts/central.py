@@ -587,7 +587,8 @@ def montar(L, save, manuais, cfg, memo={}):
         amostra = {g: [j["r"] for j in na_liga if g in j["funcoes"] and j["r"].minutes >= minimo] for g in N.P}
         usa, encaixe = bloco("tática", lambda: T.avaliador(L["taticas"], amostra), falhas) or (None, encaixe)
     def acertado(p):      # já assinou com outro clube: [clubes, data]
-        a = [e for e in acordos(p, data, L["fm27"]) if e.club_uid not in (meu, p.club_uid)]     # com o seu clube é chegada; com o atual é renovação
+        dono = p.loan_parent_club_uid if p.on_loan and p.loan_parent_club_uid is not None else p.club_uid      # emprestado que assina com o time onde está vai embora: renovação é só com o dono
+        a = [e for e in acordos(p, data, L["fm27"]) if e.club_uid not in (meu, dono)]     # com o seu clube é chegada; com o dono é renovação
         return [", ".join(sorted({nome_clube(L, e) for e in a})), min(e.start for e in a).isoformat()] if a else None
     jogadores = []
     for uid in {j["uid"] for j in na_liga if j["r"].minutes >= piso} | (obs & jog.keys()):
