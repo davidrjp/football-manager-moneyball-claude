@@ -1,6 +1,6 @@
 # Central de observação para Football Manager (moneyball + Claude)
 
-Skill para o Claude que lê o seu save do **Football Manager 26 ou 27** e monta uma tela em português com os melhores jogadores por posição, usando estatísticas no estilo **moneyball**. Funciona como um olheiro: destaques, reforços para a sua tática, jogadores livres, jovens baratos, negociações e observados.
+Skill para o Claude que lê o seu save do **Football Manager 26 ou 27** e monta uma tela em português com os melhores jogadores por posição, usando estatísticas no estilo **moneyball**. Funciona como um olheiro: destaques, reforços para a sua tática, jogadores livres, jovens baratos, negociações, emprestados e observados.
 
 *English: a Claude skill that reads your Football Manager 26/27 save file (read-only) and builds a moneyball scouting dashboard in Brazilian Portuguese.*
 
@@ -43,9 +43,15 @@ Além da nota, a central mostra o que cada jogador mais faz em campo, como "Zagu
 A central lê no save a sua tática e os seus titulares, e mostra:
 
 - **Vagas e reforços:** o encaixe de cada jogador em cada vaga, onde o seu time está mais fraco e quem encaixa melhor. O pé conta nas funções que dependem do lado.
-- **Análise:** que jeito de jogar combina com o seu elenco, funções que não combinam com o jogador e o que testar. É a única parte que usa atributos, só os visíveis no jogo. As instruções de equipe entram se você pedir ao Claude para lê-las na tela.
+- **Análise:** que jeito de jogar combina com o seu elenco, funções que não combinam com o jogador e o que testar. Usa atributos, só os visíveis no jogo, como a sugestão em Emprestados. As notas não usam. As instruções de equipe entram se você pedir ao Claude para lê-las na tela.
 
 Os pesos de cada papel são uma escolha da central e ficam em [`tatica.py`](central-fm/scripts/tatica.py).
+
+## Emprestados
+
+Mostra os seus jogadores em outros clubes e os de outros clubes com você: jogos, últimas notas, datas e avisos. O papel combinado no empréstimo é lido no save e comparado com o tempo que o jogador jogou de verdade.
+
+A central também sugere o que fazer com cada um, como chamar de volta, vender ou contratar. É uma **opinião por regras fixas**, que ficam em [`recomenda.py`](central-fm/scripts/recomenda.py). Ela usa idade, minutos, nota, contrato, multa e atributos visíveis, e não usa o potencial.
 
 ## Quem aceitaria vir
 

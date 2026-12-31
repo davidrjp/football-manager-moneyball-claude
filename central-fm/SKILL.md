@@ -1,17 +1,18 @@
 ---
 name: central-fm
-description: Instala e mantém a central de observação do Football Manager 27 (ou 26) no Windows. Lê o save com o fmsave e gera uma tela com os melhores jogadores por posição, livres, jovens baratos, negociações e observados. Também ajuda a criar o projeto Football Manager no Claude. Use quando a pessoa pedir para instalar, gerar, atualizar ou consertar a central do FM, importar views de moneyball ou ler o save do Football Manager.
+description: Instala e mantém a central de observação do Football Manager 27 (ou 26) no Windows. Lê o save com o fmsave e gera uma tela com os melhores jogadores por posição, livres, jovens baratos, negociações, emprestados e observados. Também ajuda a criar o projeto Football Manager no Claude. Use quando a pessoa pedir para instalar, gerar, atualizar ou consertar a central do FM, importar views de moneyball ou ler o save do Football Manager.
 ---
 
 # Central de observação do FM
 
-A central tem seis abas:
+A central tem sete abas:
 
 - **Destaques:** os melhores de cada posição, com busca, ordenação e filtros de alcance, estilo, pé, idade, valor, liga e minutos.
 - **Minha tática:** o encaixe de cada jogador nas vagas da tática salva, onde reforçar e o painel **Análise**, que cruza tática, funções e elenco.
 - **Livres:** jogadores sem clube, com nota pela temporada mais recente em que jogaram.
 - **Jovens:** até 20 anos com um jeito barato de contratar (contrato acabando, contrato de base, sem contrato profissional ou multa baixa) e as datas estimadas das próximas fornadas da base.
 - **Negociações:** quem vem, quem sai e quem chegou. No FM 27, também tenta mostrar as propostas em andamento.
+- **Emprestados:** os seus que estão em outros clubes e os de outros clubes que estão com você: jogos, tempo de jogo combinado e real, nota comparada com os companheiros, avisos e uma sugestão do que fazer.
 - **Observados:** a evolução a cada save.
 
 Cada jogador com 450 minutos ou mais recebe um **estilo**, o que ele mais faz em campo pelas estatísticas (por exemplo, "Lateral que cruza"), que também é filtro em Destaques, Livres e Jovens. Ao abrir um jogador, aparecem o nome completo e a data de nascimento, para não confundir dois de mesmo nome.
@@ -33,7 +34,7 @@ Este pacote foi testado em um Mac com saves do FM 26. **Não foi testado no Wind
 3. Se a lista de observados do jogo sai do save do FM 27 (passo 4).
 4. Se você consegue controlar o FM 27 pela tela no Windows (passo 5).
 5. Se a central funciona instalada como app no Windows (passo 6).
-6. Se as abas Minha tática, Livres, Jovens e Negociações saem completas do FM 27, se as propostas em andamento batem com o jogo e se a resposta de cada jogador é lida certo (passo 4).
+6. Se as abas Minha tática, Livres, Jovens, Negociações e Emprestados saem completas do FM 27, se as propostas em andamento batem com o jogo e se a resposta de cada jogador é lida certo (passo 4).
 7. Se a central reconhece a virada de temporada em ligas europeias (passo 3). Com saves reais, só foi conferida em ligas sul-americanas.
 8. Se uma conversa de um projeto do Claude roda no computador com Windows (passo 0).
 
@@ -107,7 +108,7 @@ cd "%USERPROFILE%\Central FM\sistema"
 - `tabelas_das_ligas` com erro: a central junta os jogadores por país em vez de por liga. Avise a pessoa.
 - `preenchido_%` baixo em nome, idade ou posições: a leitura está ruim, trate como falha. Em `capacidade`, as ligas ficam todas com peso 1.
 - `estatisticas_vazias`: contam como a média da posição na nota. Muitas vazias em uma posição tornam a nota dela pouco confiável: avise.
-- `abas`: quantos jogadores entraram em Livres, Jovens e Negociações. `null` quer dizer que a aba não pôde ser lida, e o motivo está em `falhas`. As outras abas funcionam mesmo assim. `propostas: null` no FM 27 quer dizer que as propostas em andamento não foram lidas; no FM 26 é sempre assim.
+- `abas`: quantos jogadores entraram em Livres, Jovens, Negociações e Emprestados. `null` quer dizer que a aba não pôde ser lida, e o motivo está em `falhas`. As outras abas funcionam mesmo assim. `propostas: null` no FM 27 quer dizer que as propostas em andamento não foram lidas; no FM 26 é sempre assim.
 - `respostas_dos_jogadores`: o save guarda uma proposta de contrato para cada clube que foi aceito, e a central só conta como fechada a que o jogador aceitou. Muitas em `nao_lida` tornam a aba Negociações pouco confiável: no FM 27 elas ficam de fora, então pode faltar gente em "Chegando"; no FM 26 contam como fechadas, então pode sobrar. Avise a pessoa.
 - `virada_de_temporada`: cada país zera as estatísticas em um dia. Quando uma das ligas já está na temporada nova, os países em `fora` são os que ainda guardam os números da anterior, e a central não os usa até virarem. O começo e o fim vêm do calendário de jogos (`calendario`). Se ele falhar, a virada não é detectada e as notas podem misturar temporadas por algumas semanas: avise a pessoa.
 - `temporadas_passadas` com erro: a aba Livres fica sem dados.
@@ -188,6 +189,7 @@ Cria `Central FM\Central.html`. Abra e confira com a pessoa. Isto prova que a le
 
 - **Negociações:** quem já fechou com o clube dela deve aparecer em "Chegando", nunca em "acertaram com outro clube". Compare a quantidade e os nomes com as transferências acertadas que o jogo mostra: quem ainda não respondeu fica em "Contratos oferecidos, sem resposta", e quem recusou não aparece. No FM 27, compare as propostas em andamento com o jogo.
 - **Minha tática:** compare as vagas, os titulares e a verba com o jogo.
+- **Emprestados:** confira com o jogo a quantidade, a data de volta e o tempo de jogo combinado de dois deles. O papel combinado foi conferido só no FM 26. Se os códigos lidos não fizerem sentido, a central não mostra papel nenhum. O que é pouco ou muito tempo para cada papel é estimativa, e "O que a central faria" é opinião por regras fixas de `recomenda.py`: não apresente como informação do jogo. A sugestão precisa da tática salva.
 - **Livres:** abra dois no jogo e veja se estão mesmo sem clube.
 - **Jovens:** confira a data do fim do contrato ou a multa de dois deles. As regras de pré-contrato e de menores de 18 mudam de país para país, então a aba aponta oportunidades, e não garante que o jogo deixe contratar.
 - **Fornadas:** as datas são estimadas pelas assinaturas em grupo de garotos no último ano. Na primeira temporada podem faltar ou estar erradas. Diga isso.
